@@ -43,6 +43,10 @@ import com.thl.book.base.BaseActivity;
 import com.thl.book.base.FixedHeaderAdapter;
 import com.thl.book.base.SingleAdapter;
 import com.thl.book.base.SuperViewHolder;
+import com.thl.book.fanqie.AccountShelfActivity;
+import com.thl.book.fanqie.ChooseProgressActivity;
+import com.thl.book.fanqie.FanqieAccount;
+import com.thl.book.fanqie.FanqieLoginActivity;
 import com.thl.reader.Config;
 import com.thl.reader.ReadActivity;
 import com.thl.reader.db.BookList;
@@ -198,6 +202,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
             String bookName = intent.getStringExtra(UpdateChecker.EXTRA_BOOK_NAME);
             pollHandler.removeCallbacks(pollRunnable);
             pollHandler.post(pollRunnable);
+            refreshFanqieNotice();
             if (isFinished) {
                 showUpdateBanner(false, null, 0, 0);
                 if (newCount > 0) {
@@ -388,6 +393,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                     ? AppCompatDelegate.MODE_NIGHT_NO
                     : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
             applyEinkMode(isChecked);
+            refreshFanqieNotice();
             if (bookStoreFragment != null) {
                 bookStoreFragment.onEinkModeChanged();
             }
@@ -650,6 +656,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
 
         requestStoragePermissionThenInit();
         refreshWebDavSwitchEnabled();
+        refreshFanqieNotice();
         showUpdateBanner(UpdateChecker.isRunning(),
                 UpdateChecker.getCurrentBookName(),
                 UpdateChecker.getCurrentBook(),
@@ -754,7 +761,12 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                 menuView.findViewById(R.id.tv_settings).setOnClickListener(this);
                 menuView.findViewById(R.id.tv_export).setOnClickListener(this);
                 menuView.findViewById(R.id.tv_import).setOnClickListener(this);
-                menuView.findViewById(R.id.tv_fanqie_import).setOnClickListener(this);
+                View fanqieShelf = menuView.findViewById(R.id.tv_fanqie_shelf);
+                fanqieShelf.setOnClickListener(this);
+                fanqieShelf.setVisibility(FanqieAccount.isSupported() ? View.VISIBLE : View.GONE);
+                menuView.findViewById(R.id.tv_fanqie_sync).setOnClickListener(this);
+                menuView.findViewById(R.id.group_fanqie_sync).setVisibility(
+                        FanqieAccount.isLoggedIn(this) ? View.VISIBLE : View.GONE);
                 popWindow = new CustomPopWindow.PopupWindowBuilder(this)
                         .setView(menuView)
                         .enableBackgroundDark(false)
@@ -789,9 +801,15 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                 popWindow.dissmiss();
                 break;
 
-            case R.id.tv_fanqie_import:
-                startActivity(new Intent(this, FanqieImportActivity.class));
+            case R.id.tv_fanqie_shelf:
+                startActivity(new Intent(this, FanqieAccount.isLoggedIn(this)
+                        ? AccountShelfActivity.class : FanqieLoginActivity.class));
                 popWindow.dissmiss();
+                break;
+
+            case R.id.tv_fanqie_sync:
+                popWindow.dissmiss();
+                ChooseProgressActivity.syncNow(this);
                 break;
 
             case R.id.tv_donate:
@@ -813,6 +831,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         if (swEink != null) swEink.setVisibility(View.VISIBLE);
         if (swWebDav != null) swWebDav.setVisibility(View.VISIBLE);
         updateGreeting();
+        refreshFanqieNotice();
     }
 
     private void showBookStore() {
@@ -827,6 +846,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         if (swEink != null) swEink.setVisibility(View.GONE);
         if (swWebDav != null) swWebDav.setVisibility(View.GONE);
         if (tvGreeting != null) tvGreeting.setVisibility(View.GONE);
+        refreshFanqieNotice();
 
         if (bookStoreFragment == null) {
             bookStoreFragment = new BookStoreFragment();
@@ -1047,6 +1067,28 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                 });
             }
         });
+    }
+
+    /** 有进度等用户选、或番茄登录过期时，在顶栏下面提示一行。 */
+    private void refreshFanqieNotice() {
+        TextView notice = findViewById(R.id.tv_fanqie_notice);
+        if (notice == null) return;
+        boolean onShelf = containerBookshelf.getVisibility() == View.VISIBLE;
+        boolean eink = com.thl.reader.Config.createConfig(this).isEinkMode();
+        notice.setBackgroundColor(eink ? 0xFFFFFFFF : 0xFFFFF3E0);
+        notice.setTextColor(eink ? 0xFF000000 : 0xFFBF360C);
+        int count = FanqieAccount.pendingCount();
+        if (onShelf && FanqieAccount.isExpired(this)) {
+            notice.setText("番茄登录过期了，点这里重新扫码");
+            notice.setOnClickListener(v -> startActivity(new Intent(this, FanqieLoginActivity.class)));
+            notice.setVisibility(View.VISIBLE);
+        } else if (onShelf && count > 0) {
+            notice.setText(count + " 本书的番茄进度等你选择，点这里处理");
+            notice.setOnClickListener(v -> startActivity(new Intent(this, ChooseProgressActivity.class)));
+            notice.setVisibility(View.VISIBLE);
+        } else {
+            notice.setVisibility(View.GONE);
+        }
     }
 
     private void showUpdateBanner(boolean show, String bookName, int current, int total) {

@@ -41,6 +41,10 @@ public interface BookListDao {
     @Query("UPDATE book_list SET begin = :begin, lastReadAt = :lastReadAt WHERE id = :id")
     void updateBegin(int id, long begin, long lastReadAt);
 
+    /** 只有进度还是 oldBegin 时才改，返回改了几行。 */
+    @Query("UPDATE book_list SET begin = :begin, lastReadAt = :lastReadAt WHERE id = :id AND begin = :oldBegin")
+    int moveBegin(int id, long oldBegin, long begin, long lastReadAt);
+
     @Query("UPDATE book_list SET bookname = :bookname, bookpath = :bookpath, msg = :msg, charset = :charset, coverUrl = :coverUrl WHERE tomatoBookId = :tomatoBookId")
     void updateDownloadResult(String tomatoBookId, String bookname, String bookpath, String msg, String charset, String coverUrl);
 }

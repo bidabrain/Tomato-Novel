@@ -193,6 +193,7 @@ public class UpdateChecker {
                         .putExtra(EXTRA_IS_FINISHED, true));
             } finally {
                 sIsRunning = false;
+                com.thl.book.fanqie.FanqieAccount.autoSync(context);
             }
         });
     }

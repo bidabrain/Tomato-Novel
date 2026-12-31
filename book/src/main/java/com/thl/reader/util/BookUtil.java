@@ -25,7 +25,7 @@ import java.util.List;
 public class BookUtil {
     private static final String cachedPath = Environment.getExternalStorageDirectory() + "/treader/";
     //存储的字符数
-    public static final int cachedSize = 30000;
+    public static final int cachedSize = BookText.CHUNK;
 //    protected final ArrayList<WeakReference<char[]>> myArray = new ArrayList<>();
 
     protected final ArrayList<Cache> myArray = new ArrayList<>();
@@ -179,48 +179,13 @@ public class BookUtil {
 
         File file = new File(bookPath);
         InputStreamReader reader = new InputStreamReader(new FileInputStream(file),m_strCharsetName);
-        int index = 0;
         bookLen = 0;
         directoryList.clear();
         myArray.clear();
-        while (true){
-            char[] buf = new char[cachedSize];
-            int result = reader.read(buf);
-            if (result == -1){
-                reader.close();
-                break;
-            }
-
-            String bufStr = new String(buf);
-            // 统一换行符为 \r\n，兼容 Unix(\n) 和旧 Mac(\r) 格式
-            bufStr = bufStr.replaceAll("\r\n|\r|\n", "\r\n");
-            bufStr = bufStr.replaceAll("\r\n+\\s*","\r\n\u3000\u3000");
-//            bufStr = bufStr.replaceAll("\r\n[ {0,}]","\r\n\u3000\u3000");
-//            bufStr = bufStr.replaceAll(" ","");
-            bufStr = bufStr.replaceAll("\u0000","");
-            buf = bufStr.toCharArray();
-            bookLen += buf.length;
-
-            Cache cache = new Cache();
-            cache.setSize(buf.length);
-            cache.setData(new WeakReference<char[]>(buf));
-
-//            bookLen += result;
-            myArray.add(cache);
-//            myArray.add(new WeakReference<char[]>(buf));
-//            myArray.set(index,);
-            try {
-                File cacheBook = new File(fileName(index));
-                if (!cacheBook.exists()){
-                    cacheBook.createNewFile();
-                }
-                final OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(fileName(index)), "UTF-16LE");
-                writer.write(buf);
-                writer.close();
-            } catch (IOException e) {
-                throw new RuntimeException("Error during writing " + fileName(index));
-            }
-            index ++;
+        try {
+            BookText.read(reader, this::cacheChunk);
+        } finally {
+            reader.close();
         }
 
         new Thread(){
@@ -229,6 +194,27 @@ public class BookUtil {
                 getChapter();
             }
         }.start();
+    }
+
+    private void cacheChunk(char[] buf) {
+        String chunkFile = fileName(myArray.size());
+        bookLen += buf.length;
+
+        Cache cache = new Cache();
+        cache.setSize(buf.length);
+        cache.setData(new WeakReference<char[]>(buf));
+        myArray.add(cache);
+        try {
+            File cacheBook = new File(chunkFile);
+            if (!cacheBook.exists()){
+                cacheBook.createNewFile();
+            }
+            final OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(chunkFile), "UTF-16LE");
+            writer.write(buf);
+            writer.close();
+        } catch (IOException e) {
+            throw new RuntimeException("Error during writing " + chunkFile);
+        }
     }
 
     //获取章节

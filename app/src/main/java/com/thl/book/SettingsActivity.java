@@ -10,6 +10,7 @@ import android.widget.Toast;
 import java.util.concurrent.TimeUnit;
 
 import com.thl.book.base.BaseActivity;
+import com.thl.book.fanqie.FanqieAccount;
 
 public class SettingsActivity extends BaseActivity {
 
@@ -61,6 +62,8 @@ public class SettingsActivity extends BaseActivity {
         etWebDavPassword.setText(
                 SharedPreferencesUtils.getString(this, WebDavConfig.KEY_WEBDAV_PASSWORD, ""));
 
+        refreshFanqieAccount();
+
         // Apply initial enabled state to input groups
         setGroupEnabled(groupDownloader, switchDownloader.isChecked());
         setGroupEnabled(groupStore, switchStore.isChecked());
@@ -107,6 +110,26 @@ public class SettingsActivity extends BaseActivity {
 
         Toast.makeText(this, "已保存", Toast.LENGTH_SHORT).show();
         finish();
+    }
+
+    private void refreshFanqieAccount() {
+        View group = findViewById(R.id.group_fanqie);
+        if (!FanqieAccount.isLoggedIn(this)) {
+            group.setVisibility(View.GONE);
+            return;
+        }
+        group.setVisibility(View.VISIBLE);
+        ((TextView) findViewById(R.id.tv_fanqie_name)).setText("番茄账号：" + FanqieAccount.getName(this)
+                + (FanqieAccount.isExpired(this) ? "（登录已过期）" : ""));
+        findViewById(R.id.btn_fanqie_logout).setOnClickListener(v ->
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setMessage("退出番茄账号？本地的书和阅读进度都会保留，只是不再同步。")
+                        .setPositiveButton("退出登录", (d, w) -> {
+                            FanqieAccount.logout(this);
+                            refreshFanqieAccount();
+                        })
+                        .setNegativeButton("取消", null)
+                        .show());
     }
 
     private void refreshLastSyncLabel() {

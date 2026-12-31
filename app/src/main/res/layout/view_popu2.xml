@@ -13,6 +13,11 @@
         app:cardCornerRadius="12dp"
         app:cardElevation="8dp">
 
+        <!-- 小屏放不下全部菜单时可以滚动 -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -156,9 +161,9 @@
                 android:layout_marginLeft="16dp"
                 android:background="#F0E8E4" />
 
-            <!-- 导入番茄账户书架 -->
+            <!-- 番茄账号书架 -->
             <LinearLayout
-                android:id="@+id/tv_fanqie_import"
+                android:id="@+id/tv_fanqie_shelf"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:paddingLeft="16dp"
@@ -178,7 +183,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="导入番茄账户书架"
+                    android:text="番茄账号书架"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 
@@ -189,6 +194,49 @@
                 android:layout_height="0.5dp"
                 android:layout_marginLeft="16dp"
                 android:background="#F0E8E4" />
+
+            <!-- 同步番茄进度（登录后才显示） -->
+            <LinearLayout
+                android:id="@+id/group_fanqie_sync"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/tv_fanqie_sync"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:background="@drawable/bg_item_sel"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginRight="12dp"
+                        android:src="@drawable/ic_refresh_white"
+                        android:tint="@color/text_secondary"
+                        android:contentDescription="" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="同步番茄进度"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0.5dp"
+                    android:layout_marginLeft="16dp"
+                    android:background="#F0E8E4" />
+
+            </LinearLayout>
 
             <!-- 服务器设置 -->
             <LinearLayout
@@ -287,6 +335,8 @@
             </LinearLayout>
 
         </LinearLayout>
+
+        </ScrollView>
 
     </androidx.cardview.widget.CardView>
 

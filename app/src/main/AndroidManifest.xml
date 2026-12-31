@@ -62,7 +62,13 @@
             android:name=".BookDetailActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".FanqieImportActivity"
+            android:name=".fanqie.FanqieLoginActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".fanqie.AccountShelfActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".fanqie.ChooseProgressActivity"
             android:screenOrientation="portrait" />
 
     </application>

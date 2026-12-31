@@ -431,6 +431,19 @@
                 android:textSize="13sp"
                 android:visibility="gone" />
 
+            <!-- 番茄进度待选择 / 登录过期 -->
+            <TextView
+                android:id="@+id/tv_fanqie_notice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFF3E0"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:padding="8dp"
+                android:textColor="#BF360C"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
             <!-- 底部细分隔线 -->
             <View
                 android:id="@+id/title_glass_divider"

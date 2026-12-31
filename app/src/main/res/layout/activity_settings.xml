@@ -53,6 +53,38 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <!-- ── 番茄账号（登录后才显示） ───────────────────────────── -->
+
+            <LinearLayout
+                android:id="@+id/group_fanqie"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_fanqie_name"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/btn_fanqie_logout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingLeft="12dp"
+                    android:text="退出登录"
+                    android:textColor="@color/colorPrimary"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
             <!-- ── Section 1: 搜索 / 下载服务器 ───────────────────────────── -->
 
             <LinearLayout

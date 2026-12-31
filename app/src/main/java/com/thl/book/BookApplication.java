@@ -4,10 +4,10 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.util.Log;
 
+import com.thl.book.fanqie.FanqieAccount;
 import com.thl.reader.AppContext;
 
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class BookApplication extends AppContext {
@@ -16,12 +16,14 @@ public class BookApplication extends AppContext {
 
     /** 当前处于 started 状态的 Activity 数量，归零说明 app 退到后台 */
     private final AtomicInteger startedActivities = new AtomicInteger(0);
-    private final ExecutorService syncExecutor = Executors.newSingleThreadExecutor();
+    /** 和番茄进度同步共用一条队列，两边不会同时改进度 */
+    private final ExecutorService syncExecutor = FanqieAccount.QUEUE;
 
     @Override
     public void onCreate() {
         super.onCreate();
         NotifyHelper.init(this);
+        FanqieAccount.removeOldWebViewData(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity activity, Bundle bundle) {
@@ -44,6 +46,8 @@ public class BookApplication extends AppContext {
                 if (startedActivities.decrementAndGet() == 0) {
                     // 所有 Activity 都进入 stopped → app 进入后台，触发同步上传数据
                     triggerAutoSync();
+                    // 排在 WebDAV 之后
+                    FanqieAccount.uploadInBackground(BookApplication.this);
                 }
             }
 
