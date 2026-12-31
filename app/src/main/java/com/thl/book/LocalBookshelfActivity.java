@@ -657,6 +657,12 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         requestStoragePermissionThenInit();
         refreshWebDavSwitchEnabled();
         refreshFanqieNotice();
+        if (FanqieAccount.pendingCount() > 0) {
+            // 刚读完书回来，提示可能已经过时
+            FanqieAccount.refreshPending(this, () -> {
+                if (!isDestroyed() && !isFinishing()) refreshFanqieNotice();
+            });
+        }
         showUpdateBanner(UpdateChecker.isRunning(),
                 UpdateChecker.getCurrentBookName(),
                 UpdateChecker.getCurrentBook(),

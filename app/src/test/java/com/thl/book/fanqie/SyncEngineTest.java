@@ -153,6 +153,30 @@ public class SyncEngineTest {
         assertEquals(1, engine.resolve(r.diffs, 77_000).size());
         assertEquals(160, b.begin);
         assertNull(marks.get("71"));
+        // 换成现在的位置后就能处理，不会一直留着
+        assertTrue(engine.resolve(engine.refresh(r.diffs), 77_000).isEmpty());
+        assertEquals(300, b.begin);
+        assertEquals("14", marks.get("71"));
+    }
+
+    @Test
+    public void refreshFollowsReading() throws FanqieException {
+        SyncEngine.LocalBook b = local("71", 150, 5000);
+        cloud("14", 9);
+        List<SyncEngine.Diff> diffs = engine.sync().diffs;
+        int asked = site.requests.size();
+        b.begin = 250;
+        b.lastReadAt = 20_000;
+        SyncEngine.Diff d = engine.refresh(diffs).get(0);
+        assertEquals("三", d.localTitle);
+        assertFalse("本机刚读过，默认选本机", d.useCloud);
+        // 自己读到了同一章，不用再选
+        b.begin = 320;
+        assertTrue(engine.refresh(diffs).isEmpty());
+        // 书已经删了
+        books.clear();
+        assertTrue(engine.refresh(diffs).isEmpty());
+        assertEquals("不联网", asked, site.requests.size());
     }
 
     @Test

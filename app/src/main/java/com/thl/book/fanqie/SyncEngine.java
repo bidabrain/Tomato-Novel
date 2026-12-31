@@ -172,6 +172,48 @@ final class SyncEngine {
         }
     }
 
+    /**
+     * 提示出来以后用户可能又读了几页：换成现在的位置，已经不用选的去掉。不联网。
+     * 返回还要选的书。
+     */
+    List<Diff> refresh(List<Diff> diffs) {
+        List<Diff> out = new ArrayList<>();
+        if (diffs.isEmpty()) return out;
+        List<LocalBook> books = library.books();
+        for (Diff d : diffs) {
+            for (LocalBook b : books) {
+                if (b.id != d.localId || !b.bookId.equals(d.bookId)) continue;
+                Diff n = current(d, b);
+                if (n.localItem == null || !n.localItem.equals(n.cloudItem)) out.add(n);
+                break;
+            }
+        }
+        return out;
+    }
+
+    private Diff current(Diff d, LocalBook b) {
+        if (b.begin == d.localBegin) return d;
+        ChapterMap map = library.cachedMap(b);
+        if (map == null) return d;
+        int here = b.lastReadAt > 0 ? map.at(b.begin) : ChapterMap.NONE;
+        Diff n = new Diff();
+        n.localId = d.localId;
+        n.bookId = d.bookId;
+        n.title = d.title;
+        n.total = map.items.length;
+        n.localBegin = b.begin;
+        n.localIndex = here;
+        n.localItem = here >= 0 ? map.items[here] : null;
+        n.localTitle = here >= 0 ? map.titles[here] : null;
+        n.localTime = here >= 0 ? b.lastReadAt : 0;
+        n.cloudItem = d.cloudItem;
+        n.cloudTitle = d.cloudTitle;
+        n.cloudBegin = d.cloudBegin;
+        n.cloudTime = d.cloudTime;
+        n.useCloud = n.cloudItem != null && (n.localItem == null || n.cloudTime >= n.localTime);
+        return n;
+    }
+
     /** 按用户的选择处理。返回没处理成功的书。 */
     List<Diff> resolve(List<Diff> diffs, long now) throws FanqieException {
         List<Diff> left = new ArrayList<>(diffs);

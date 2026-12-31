@@ -53,16 +53,26 @@ public class ChooseProgressActivity extends BaseActivity {
     @Override
     protected void initView() {
         findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+        Eink.apply(findViewById(R.id.root));
+        ok = findViewById(R.id.btn_ok);
+        Eink.button(ok, true);
+        ok.setEnabled(false);
+        // 提示出来以后可能又读了几页，先换成现在的位置
+        FanqieAccount.refreshPending(this, () -> {
+            if (!isDestroyed() && !isFinishing()) show();
+        });
+    }
+
+    private void show() {
         diffs = FanqieAccount.pending();
         if (diffs.isEmpty()) {
+            Toast.makeText(this, "没有要选的进度了", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
         choice = new int[diffs.size()];
         for (int i = 0; i < choice.length; i++) choice[i] = diffs.get(i).useCloud ? CLOUD : LOCAL;
-        Eink.apply(findViewById(R.id.root));
-        ok = findViewById(R.id.btn_ok);
-        Eink.button(ok, true);
+        ok.setEnabled(true);
         ok.setOnClickListener(v -> confirm());
         RecyclerView list = findViewById(R.id.recyclerview);
         list.setLayoutManager(new LinearLayoutManager(this));
@@ -82,6 +92,7 @@ public class ChooseProgressActivity extends BaseActivity {
             chosen.add(d);
         }
         if (chosen.isEmpty()) {
+            FanqieAccount.dismissPending();
             finish();
             return;
         }

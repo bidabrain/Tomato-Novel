@@ -290,16 +290,31 @@ public final class FanqieAccount {
         return isLoggedIn(ctx) && !isExpired(ctx) && !limited(ctx);
     }
 
+    /** 按现在的阅读位置更新要选的书，不联网。callback 在主线程调用。 */
+    public static void refreshPending(Context context, Runnable callback) {
+        Context ctx = context.getApplicationContext();
+        QUEUE.execute(() -> {
+            try {
+                // 只读本机，用不到网络和同步记录
+                pending = new SyncEngine(null, new ShelfLibrary(ctx), null).refresh(pending);
+            } catch (RuntimeException ignored) {}
+            MAIN.post(callback);
+        });
+    }
+
+    /** 用户全部选了“先不动”：收起提示，下次同步再问。 */
+    static void dismissPending() {
+        pending = Collections.emptyList();
+    }
+
     /** 按用户的选择处理；返回没处理成功的本数。 */
     static void resolve(Context context, List<SyncEngine.Diff> choices, Callback<Integer> callback) {
         Context ctx = context.getApplicationContext();
         post(ctx, (api, state) -> {
             List<SyncEngine.Diff> left = new SyncEngine(api, new ShelfLibrary(ctx), state)
                     .resolve(choices, System.currentTimeMillis());
-            // 选了“先不动”和没处理成的继续留着提示
-            List<SyncEngine.Diff> still = new ArrayList<>(pending);
-            for (SyncEngine.Diff d : choices) if (!left.contains(d)) still.remove(d);
-            pending = still;
+            // 只留没处理成的；选了“先不动”的收起来，下次同步再问
+            pending = left;
             return left.size();
         }, (left, error) -> {
             notifyShelf(ctx);
