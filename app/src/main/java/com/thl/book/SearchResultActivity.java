@@ -32,7 +32,8 @@ public class SearchResultActivity extends BaseActivity {
     public static final String EXTRA_QUERY = "query";
 
     private RecyclerView recyclerView;
-    private TextView tvEmpty;
+    private View layoutEmpty;
+    private TextView tvEmpty, tvEmptyHint;
     private View layoutLoading;
     private List<SearchItem> results = new ArrayList<>();
     private SearchAdapter adapter;
@@ -46,13 +47,12 @@ public class SearchResultActivity extends BaseActivity {
     @Override
     protected void initView() {
         String query = getIntent().getStringExtra(EXTRA_QUERY);
-        TextView tvTitle = findViewById(R.id.tv_title);
-        tvTitle.setText("搜索：" + query);
-
-        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+        setPageTitle("搜索：" + query);
 
         recyclerView = findViewById(R.id.recyclerview);
+        layoutEmpty = findViewById(R.id.layout_empty);
         tvEmpty = findViewById(R.id.tv_empty);
+        tvEmptyHint = findViewById(R.id.tv_empty_hint);
         layoutLoading = findViewById(R.id.layout_loading);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new SearchAdapter();
@@ -79,15 +79,17 @@ public class SearchResultActivity extends BaseActivity {
                 layoutLoading.setVisibility(View.GONE);
                 if (items == null) {
                     // Network / connection failure
-                    tvEmpty.setText("连接服务器失败，请检查网络或服务器配置");
-                    tvEmpty.setVisibility(View.VISIBLE);
+                    tvEmpty.setText("连接服务器失败");
+                    tvEmptyHint.setVisibility(View.VISIBLE);
+                    layoutEmpty.setVisibility(View.VISIBLE);
                     return;
                 }
                 results.clear();
                 results.addAll(items);
                 adapter.notifyDataSetChanged();
                 tvEmpty.setText("未找到结果");
-                tvEmpty.setVisibility(results.isEmpty() ? View.VISIBLE : View.GONE);
+                tvEmptyHint.setVisibility(View.GONE);
+                layoutEmpty.setVisibility(results.isEmpty() ? View.VISIBLE : View.GONE);
             });
         });
     }

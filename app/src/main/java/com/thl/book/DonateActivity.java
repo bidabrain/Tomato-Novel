@@ -25,7 +25,7 @@ public class DonateActivity extends BaseActivity {
 
     @Override
     protected void initView() {
-        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+        setPageTitle("支持开发者");
         findViewById(R.id.btn_save_qr).setOnClickListener(v -> saveQrCode());
     }
 

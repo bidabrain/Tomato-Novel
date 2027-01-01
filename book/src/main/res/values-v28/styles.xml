@@ -1,12 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- 阅读、目录 -->
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/read_dialog_bg2</item>
-        <item name="colorPrimaryDark">@color/read_dialog_bg2</item>
+        <item name="colorPrimary">@color/bg_card</item>
+        <item name="colorPrimaryDark">@color/bg_card</item>
         <item name="colorAccent">@color/colorAccent</item>
-        <item name="android:textColorPrimary">@color/white</item>
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-        <item name="actionMenuTextColor">#ffffff</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="alertDialogTheme">@style/AlertDialogTheme</item>
+        <item name="android:alertDialogTheme">@style/AlertDialogTheme</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
+
 </resources>

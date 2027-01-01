@@ -2,7 +2,6 @@ package com.thl.book;
 
 import android.os.Bundle;
 import android.text.method.LinkMovementMethod;
-import android.view.View;
 import android.widget.TextView;
 
 import com.thl.book.base.BaseActivity;
@@ -18,12 +17,7 @@ public class AboutActivity extends BaseActivity {
 
     @Override
     protected void initView() {
-        TextView tv_title = (TextView) findViewById(R.id.tv_title);
-        tv_title.setText("关于");
-        findViewById(R.id.ib_back).setVisibility(View.VISIBLE);
-        findViewById(R.id.ib_back).setOnClickListener(v -> finish());
-
-        findViewById(R.id.tv_feedback).setVisibility(View.GONE);
+        setPageTitle("关于");
 
         appUpdater = new AppUpdater(this);
         findViewById(R.id.tv_check_update).setOnClickListener(v -> appUpdater.check());
@@ -34,10 +28,11 @@ public class AboutActivity extends BaseActivity {
                     .getPackageInfo(getPackageName(), 0).versionName;
         } catch (Exception ignored) {}
 
+        ((TextView) findViewById(R.id.tv_version)).setText("版本 " + version);
+
         TextView tvMsg = (TextView) findViewById(R.id.tv_msg);
         tvMsg.setMovementMethod(LinkMovementMethod.getInstance());
         tvMsg.setText(
-                "版本：" + version + "\n\n" +
                 "一款支持番茄小说搜索与下载的本地 TXT 阅读器。\n" +
                 "无广告，无追踪。\n\n" +
                 "源码：\nhttps://github.com/bidabrain/Tomato-Novel"

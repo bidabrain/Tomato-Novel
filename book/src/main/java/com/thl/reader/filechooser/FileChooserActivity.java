@@ -3,6 +3,7 @@ package com.thl.reader.filechooser;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -14,16 +15,17 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
-import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
+
+import com.thl.reader.util.UiTheme;
 
 import java.util.ArrayList;
 
 
 public class FileChooserActivity extends AppCompatActivity {
 
-    private Toolbar toolbar;
+    private TextView title;
     private FragmentManager fragmentManager = null;
     private FragmentTransaction fragmentTransaction = null;
     private DirectoryFragment mDirectoryFragment;
@@ -31,24 +33,19 @@ public class FileChooserActivity extends AppCompatActivity {
     public static final int EXTERNAL_STORAGE_REQ_CODE = 10;
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        UiTheme.attach(this);
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(com.thl.reader.R.layout.activity_filechooser);
-        toolbar = (Toolbar) findViewById(com.thl.reader.R.id.tool_bar);
-        toolbar.setTitle("请选择图书");
-        setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        toolbar.setNavigationIcon(com.thl.reader.R.drawable.bt_nav_back);
-        if (toolbar.getNavigationIcon() != null) {
-            androidx.core.graphics.drawable.DrawableCompat.setTint(
-                    toolbar.getNavigationIcon(), android.graphics.Color.parseColor("#221C19"));
-        }
-        toolbar.setNavigationOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
+        UiTheme.bars(getWindow(), this, com.thl.reader.R.color.bg_activity);
+        title = findViewById(com.thl.reader.R.id.tv_title);
+        title.setText("请选择图书");
+        findViewById(com.thl.reader.R.id.iv_back).setOnClickListener(v -> finish());
 
         fragmentManager = getSupportFragmentManager();
         fragmentTransaction = fragmentManager.beginTransaction();
@@ -68,7 +65,7 @@ public class FileChooserActivity extends AppCompatActivity {
 
             @Override
             public void updateToolBarName(String name) {
-                toolbar.setTitle(name);
+                title.setText(name);
 
             }
         });

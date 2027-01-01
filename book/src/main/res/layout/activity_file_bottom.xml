@@ -1,48 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="@color/colorAccent"
-              android:orientation="horizontal">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_top_line"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingLeft="8dp"
+    android:paddingTop="8dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="8dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <Button
+        android:id="@+id/btn_choose_all"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical"
-        android:layout_weight="1"
-        android:orientation="horizontal">
+        android:minWidth="64dp"
+        android:minHeight="48dp"
+        android:stateListAnimator="@null"
+        android:background="@drawable/bg_item_sel"
+        android:text="@string/choose_all"
+        android:textColor="@color/colorAccent"
+        android:textSize="15sp" />
 
-        <Button
-            android:id="@+id/btn_choose_all"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@drawable/file_choose_sel"
-            android:gravity="center"
-            android:text="@string/choose_all"
-            android:textColor="#ffffff"
-            android:textSize="15sp"/>
+    <Button
+        android:id="@+id/btn_delete"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="64dp"
+        android:minHeight="48dp"
+        android:stateListAnimator="@null"
+        android:background="@drawable/bg_item_sel"
+        android:text="@string/delete"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp" />
 
-        <Button
-            android:id="@+id/btn_delete"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@drawable/file_choose_sel"
-            android:gravity="center"
-            android:text="@string/delete"
-            android:textColor="#ffffff"
-            android:textSize="15sp"/>
-    </LinearLayout>
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_weight="1" />
 
     <Button
         android:id="@+id/btn_add_file"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical"
-        android:layout_weight="1"
-        android:background="@drawable/file_choose_sel"
-        android:gravity="center"
-        android:textColor="#ffffff"
-        android:textSize="15sp"/>
+        android:minWidth="64dp"
+        android:minHeight="48dp"
+        android:stateListAnimator="@null"
+        android:background="@drawable/bg_btn_solid"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp"
+        android:textStyle="bold"
+        android:textColor="@color/on_primary"
+        android:textSize="15sp" />
+
 </LinearLayout>

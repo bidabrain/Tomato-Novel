@@ -27,5 +27,11 @@
     <!-- 行间距最大值 -->
     <dimen name="reading_max_line_spacing">30dp</dimen>
     <!-- 设置行高 -->
-    <dimen name="setting_height">60dp</dimen>
+    <dimen name="setting_height">56dp</dimen>
+
+    <!-- 圆角；墨水屏用小圆角，见 values-appliance -->
+    <dimen name="radius_card">16dp</dimen>
+    <dimen name="radius_control">12dp</dimen>
+    <dimen name="radius_switch">12dp</dimen>
+    <dimen name="radius_pill">26dp</dimen>
 </resources>

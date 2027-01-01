@@ -33,12 +33,21 @@ public class TextDetailDocumentsCell extends FrameLayout {
     public TextDetailDocumentsCell(Context context) {
         super(context);
 
+        View line = new View(context);
+        line.setBackgroundColor(getResources().getColor(R.color.divider_color));
+        LayoutParams lineParams = new LayoutParams(LayoutParams.MATCH_PARENT, 1, Gravity.BOTTOM);
+        lineParams.leftMargin = AndroidUtilities.dp(71);
+        lineParams.rightMargin = AndroidUtilities.dp(16);
+        addView(line, lineParams);
+
         textView = new TextView(context);
-        textView.setTextColor(0xff212121);
+        textView.setTextColor(getResources().getColor(R.color.text_primary));
         textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         textView.setLines(1);
         textView.setMaxLines(1);
         textView.setSingleLine(true);
+        textView.setEllipsize(TextUtils.TruncateAt.END);
+        textView.setTypeface(Typeface.DEFAULT_BOLD);
         textView.setGravity(Gravity.LEFT);
         addView(textView);
         LayoutParams layoutParams = (LayoutParams) textView.getLayoutParams();
@@ -46,12 +55,12 @@ public class TextDetailDocumentsCell extends FrameLayout {
         layoutParams.height = LayoutParams.WRAP_CONTENT;
         layoutParams.topMargin = AndroidUtilities.dp(10);
         layoutParams.leftMargin = AndroidUtilities.dp(71);
-        layoutParams.rightMargin = AndroidUtilities.dp(16);
+        layoutParams.rightMargin = AndroidUtilities.dp(76); // 给右边的勾选框、“已导入”留位置
         layoutParams.gravity = Gravity.LEFT;
         textView.setLayoutParams(layoutParams);
 
         valueTextView = new TextView(context);
-        valueTextView.setTextColor(0xff8a8a8a);
+        valueTextView.setTextColor(getResources().getColor(R.color.text_secondary));
         valueTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         valueTextView.setLines(1);
         valueTextView.setMaxLines(1);
@@ -68,12 +77,12 @@ public class TextDetailDocumentsCell extends FrameLayout {
         valueTextView.setLayoutParams(layoutParams);
 
         typeTextView = new TextView(context);
-        typeTextView.setBackgroundColor(0xff757575);
+        typeTextView.setBackgroundResource(R.drawable.bg_file_icon);
         typeTextView.setEllipsize(TextUtils.TruncateAt.MARQUEE);
         typeTextView.setGravity(Gravity.CENTER);
         typeTextView.setSingleLine(true);
-        typeTextView.setTextColor(0xffd1d1d1);
-        typeTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        typeTextView.setTextColor(getResources().getColor(R.color.text_primary));
+        typeTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
         typeTextView.setTypeface(Typeface.DEFAULT_BOLD);
         addView(typeTextView);
         layoutParams = (LayoutParams) typeTextView.getLayoutParams();
@@ -85,6 +94,8 @@ public class TextDetailDocumentsCell extends FrameLayout {
         typeTextView.setLayoutParams(layoutParams);
 
         imageView = new ImageView(context);
+        imageView.setBackgroundResource(R.drawable.bg_file_icon);
+        imageView.setScaleType(ImageView.ScaleType.CENTER);
         addView(imageView);
         layoutParams = (LayoutParams) imageView.getLayoutParams();
         layoutParams.width = AndroidUtilities.dp(40);
@@ -95,6 +106,7 @@ public class TextDetailDocumentsCell extends FrameLayout {
         imageView.setLayoutParams(layoutParams);
 
         checkBox = new CheckBox(context);
+        checkBox.setButtonDrawable(R.drawable.btn_check);
         checkBox.setVisibility(GONE);
         checkBox.setFocusable(false);
         addView(checkBox);
@@ -111,9 +123,8 @@ public class TextDetailDocumentsCell extends FrameLayout {
         storageTextView.setEllipsize(TextUtils.TruncateAt.MARQUEE);
         storageTextView.setGravity(Gravity.CENTER);
         storageTextView.setSingleLine(true);
-        storageTextView.setTextColor(getResources().getColor(R.color.colorAccent));
-        storageTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
-        storageTextView.setTypeface(Typeface.DEFAULT_BOLD);
+        storageTextView.setTextColor(getResources().getColor(R.color.text_secondary));
+        storageTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         storageTextView.setVisibility(GONE);
         storageTextView.setText("已导入");
         addView(storageTextView);

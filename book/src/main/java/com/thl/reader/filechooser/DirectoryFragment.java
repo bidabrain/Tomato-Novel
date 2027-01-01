@@ -1,6 +1,6 @@
 package com.thl.reader.filechooser;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -31,6 +31,7 @@ import android.widget.Toast;
 import com.thl.reader.ReadActivity;
 import com.thl.reader.db.BookList;
 import com.thl.reader.util.FileUtils;
+import com.thl.reader.util.UiTheme;
 
 import com.thl.reader.db.DB;
 
@@ -457,8 +458,8 @@ public class DirectoryFragment extends Fragment implements View.OnClickListener 
             ext.title = "InternalStorage";
         }
         ext.icon = Build.VERSION.SDK_INT < 9
-                || Environment.isExternalStorageRemovable() ? com.thl.reader.R.mipmap.ic_external_storage
-                : com.thl.reader.R.mipmap.ic_storage;
+                || Environment.isExternalStorageRemovable() ? com.thl.reader.R.drawable.ic_folder
+                : com.thl.reader.R.drawable.ic_folder;
         ext.subtitle = getRootSubtitle(extStorage);
         ext.file = Environment.getExternalStorageDirectory();
         items.add(ext);
@@ -497,7 +498,7 @@ public class DirectoryFragment extends Fragment implements View.OnClickListener 
                         } else {
                             ext.title = "外部存储";
                         }
-                        item.icon = com.thl.reader.R.mipmap.ic_external_storage;
+                        item.icon = com.thl.reader.R.drawable.ic_folder;
                         item.subtitle = getRootSubtitle(path);
                         item.file = new File(path);
                         items.add(item);
@@ -512,7 +513,7 @@ public class DirectoryFragment extends Fragment implements View.OnClickListener 
         ListItem fs = new ListItem();
         fs.title = "/";
         fs.subtitle = "系统目录";
-        fs.icon = com.thl.reader.R.mipmap.ic_directory;
+        fs.icon = com.thl.reader.R.drawable.ic_folder;
         fs.file = new File("/");
         items.add(fs);
         listAdapter.notifyDataSetChanged();
@@ -576,7 +577,7 @@ public class DirectoryFragment extends Fragment implements View.OnClickListener 
             item.title = file.getName();
             item.file = file;
             if (file.isDirectory()) {
-                item.icon = com.thl.reader.R.mipmap.ic_directory;
+                item.icon = com.thl.reader.R.drawable.ic_folder;
                 item.subtitle = "文件夹";
             } else {
                 String fname = file.getName();
@@ -594,7 +595,7 @@ public class DirectoryFragment extends Fragment implements View.OnClickListener 
         ListItem item = new ListItem();
         item.title = "..";
         item.subtitle = "文件夹";
-        item.icon = com.thl.reader.R.mipmap.ic_directory;
+        item.icon = com.thl.reader.R.drawable.ic_folder;
         item.file = null;
         items.add(0, item);
         clearDrawableAnimation(listView);
@@ -638,16 +639,16 @@ public class DirectoryFragment extends Fragment implements View.OnClickListener 
         if (getActivity() == null) {
             return;
         }
-        new AlertDialog.Builder(getActivity())
+        UiTheme.show(new AlertDialog.Builder(getActivity())
                 .setTitle(getActivity().getString(com.thl.reader.R.string.app_name))
-                .setMessage(error).setPositiveButton("OK", null).show();
+                .setMessage(error).setPositiveButton("OK", null));
     }
 
     public void showReadBox(final String path) {
         if (getActivity() == null) {
             return;
         }
-        new AlertDialog.Builder(getActivity())
+        UiTheme.show(new AlertDialog.Builder(getActivity())
                 .setTitle(getActivity().getString(com.thl.reader.R.string.app_name))
                 .setMessage(path).setPositiveButton("阅读", new DialogInterface.OnClickListener() {
             @Override
@@ -669,7 +670,7 @@ public class DirectoryFragment extends Fragment implements View.OnClickListener 
                 }
                 ReadActivity.openBook(bookList, getActivity());
             }
-        }).show();
+        }));
     }
 
 
@@ -685,7 +686,7 @@ public class DirectoryFragment extends Fragment implements View.OnClickListener 
     }
 
     private void changgeCheckBookNum() {
-        btn_add_file.setText("加入书架(" + checkItems.size() + ")");
+        btn_add_file.setText("加入书架（" + checkItems.size() + "）");
     }
 
     private class ListAdapter extends BaseFragmentAdapter {

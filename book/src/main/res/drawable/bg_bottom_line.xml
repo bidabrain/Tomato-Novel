@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 只在下边画一条细线：其余三边挪到外面 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:left="-3px"
+        android:right="-3px"
+        android:top="-3px">
+        <shape android:shape="rectangle">
+            <stroke android:width="1px" android:color="@color/divider_color" />
+        </shape>
+    </item>
+</layer-list>

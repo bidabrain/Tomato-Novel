@@ -215,7 +215,7 @@ public class PageFactory {
             canvas.drawColor(Color.BLACK);
             setBgBitmap(bitmap);
             //设置字体颜色
-            setM_textColor(Color.rgb(128, 128, 128));
+            setM_textColor(Color.rgb(193, 197, 204));
             setBookPageBg(Color.BLACK);
         } else {
             //设置背景
@@ -740,53 +740,39 @@ public class PageFactory {
 
     //设置页面的背景
     public void setBookBg(int type){
-        Bitmap bitmap = Bitmap.createBitmap(mWidth,mHeight, Bitmap.Config.RGB_565);
-        Canvas canvas = new Canvas(bitmap);
-        int color = 0;
+        int bg, font;
         switch (type){
-            case Config.BOOK_BG_DEFAULT:
-                canvas = null;
-                bitmap.recycle();
-                if (getBgBitmap() != null) {
-                    getBgBitmap().recycle();
-                }
-                bitmap = BitmapUtil.decodeSampledBitmapFromResource(
-                        mContext.getResources(), R.drawable.paper, mWidth, mHeight);
-                color = mContext.getResources().getColor(R.color.read_font_default);
-                setBookPageBg(mContext.getResources().getColor(R.color.read_bg_default));
-                break;
             case Config.BOOK_BG_1:
-                canvas.drawColor(mContext.getResources().getColor(R.color.read_bg_1));
-                color = mContext.getResources().getColor(R.color.read_font_1);
-                setBookPageBg(mContext.getResources().getColor(R.color.read_bg_1));
+                bg = R.color.read_bg_1;
+                font = R.color.read_font_1;
                 break;
             case Config.BOOK_BG_2:
-                canvas.drawColor(mContext.getResources().getColor(R.color.read_bg_2));
-                color = mContext.getResources().getColor(R.color.read_font_2);
-                setBookPageBg(mContext.getResources().getColor(R.color.read_bg_2));
+                bg = R.color.read_bg_2;
+                font = R.color.read_font_2;
                 break;
             case Config.BOOK_BG_3:
-                canvas.drawColor(mContext.getResources().getColor(R.color.read_bg_3));
-                color = mContext.getResources().getColor(R.color.read_font_3);
-                if (mBookPageWidget != null) {
-                    mBookPageWidget.setBgColor(mContext.getResources().getColor(R.color.read_bg_3));
-                }
+                bg = R.color.read_bg_3;
+                font = R.color.read_font_3;
                 break;
             case Config.BOOK_BG_4:
-                canvas.drawColor(mContext.getResources().getColor(R.color.read_bg_4));
-                color = mContext.getResources().getColor(R.color.read_font_4);
-                setBookPageBg(mContext.getResources().getColor(R.color.read_bg_4));
+                bg = R.color.read_bg_4;
+                font = R.color.read_font_4;
                 break;
             case Config.BOOK_BG_5:
-                canvas.drawColor(mContext.getResources().getColor(R.color.read_bg_5));
-                color = mContext.getResources().getColor(R.color.read_font_5);
-                setBookPageBg(mContext.getResources().getColor(R.color.read_bg_5));
+                bg = R.color.read_bg_5;
+                font = R.color.read_font_5;
+                break;
+            default:
+                bg = R.color.read_bg_default;
+                font = R.color.read_font_default;
                 break;
         }
-
+        int color = mContext.getResources().getColor(bg);
+        Bitmap bitmap = Bitmap.createBitmap(mWidth, mHeight, Bitmap.Config.ARGB_8888);
+        new Canvas(bitmap).drawColor(color);
         setBgBitmap(bitmap);
-        //设置字体颜色
-        setM_textColor(color);
+        setBookPageBg(color);
+        setM_textColor(mContext.getResources().getColor(font));
     }
 
     public void setBookPageBg(int color){
@@ -795,6 +781,10 @@ public class PageFactory {
             mBookPageWidget.setBgColor(color);
         }
     }
+    public int getBookPageBg(){
+        return mPageBgColor;
+    }
+
     //设置日间或者夜间模式
     public void setDayOrNight(Boolean isNgiht){
         initBg(isNgiht);

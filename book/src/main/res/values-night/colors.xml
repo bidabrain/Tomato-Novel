@@ -1,7 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_activity">#1A1614</color>
-    <!-- 对话框文字（主题全局 textColorPrimary 为白色，对话框需单独覆盖） -->
-    <color name="dialog_text_primary">#EDE6E3</color>
-    <color name="dialog_text_secondary">#C4AFA7</color>
+    <!-- 系统深色模式，以及阅读器夜间模式下的菜单和面板 -->
+    <color name="colorPrimary">#BE3D2D</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="colorAccent">#FF9883</color>
+    <color name="accent_soft">#4A2824</color>
+    <color name="bg_activity">#101113</color>
+    <color name="bg_card">#202227</color>
+    <color name="bg_input">#31343B</color>
+    <color name="card_hero">#232D3B</color>
+    <color name="text_primary">#F5F6F8</color>
+    <color name="text_secondary">#C1C5CC</color>
+    <color name="text_hint">#9CA2AC</color>
+    <color name="divider_color">#3A3D45</color>
+    <color name="ink_stroke">#00000000</color>
+    <color name="pressed">#33999999</color>
+    <color name="nav_selected">#31343B</color>
+    <color name="segment_on">#4A4E58</color>
+    <color name="segment_on_text">#F5F6F8</color>
+    <color name="switch_off">#4A4E58</color>
+    <color name="sheet_button_stroke">#6B7079</color>
+    <color name="sheet_selected">#F5F6F8</color>
+    <color name="sheet_selected_text">#191C22</color>
 </resources>

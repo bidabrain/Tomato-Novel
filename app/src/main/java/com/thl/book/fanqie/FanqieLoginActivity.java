@@ -16,6 +16,7 @@ import android.widget.Toast;
 
 import com.thl.book.R;
 import com.thl.book.base.BaseActivity;
+import com.thl.reader.util.UiTheme;
 
 import java.io.IOException;
 
@@ -40,7 +41,7 @@ public class FanqieLoginActivity extends BaseActivity {
             }
             status.setText("二维码还有 " + left + " 秒有效，过期会自动换新");
             // 墨水屏少刷新
-            handler.postDelayed(this, Eink.on(FanqieLoginActivity.this) ? 10_000 : 1000);
+            handler.postDelayed(this, UiTheme.isEink(FanqieLoginActivity.this) ? 10_000 : 1000);
         }
     };
 
@@ -52,12 +53,10 @@ public class FanqieLoginActivity extends BaseActivity {
     @Override
     protected void initView() {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+        setPageTitle("登录番茄账号");
         qr = findViewById(R.id.iv_qr);
         status = findViewById(R.id.tv_status);
         renew = findViewById(R.id.btn_renew);
-        Eink.apply(findViewById(R.id.root));
-        Eink.button(renew, true);
         renew.setOnClickListener(v -> {
             if (worker != null) {
                 stopClock();

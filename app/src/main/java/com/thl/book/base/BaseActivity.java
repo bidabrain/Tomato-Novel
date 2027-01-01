@@ -1,16 +1,17 @@
 package com.thl.book.base;
 
 import android.app.Activity;
-import android.graphics.Color;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import com.thl.book.R;
+import com.thl.reader.util.UiTheme;
 
 /**
  * 功能描述：activity 基类
@@ -20,19 +21,18 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected Activity mContext;
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        UiTheme.attach(this);
+    }
+
+    @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        // 状态栏/导航栏透明，内容延伸其后
-        getWindow().setStatusBarColor(Color.TRANSPARENT);
-        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         super.onCreate(savedInstanceState);
         mContext = this;
         setContentView(initLayout());
-        // 白色 title bar → 状态栏图标用深色
-        WindowInsetsControllerCompat ctrl =
-                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        ctrl.setAppearanceLightStatusBars(true);
-        ctrl.setAppearanceLightNavigationBars(true);
+        UiTheme.bars(getWindow(), this, R.color.bg_activity);
         applyEdgeToEdgeInsets();
         initView();
         initData(savedInstanceState);
@@ -94,6 +94,12 @@ public abstract class BaseActivity extends AppCompatActivity {
                 });
             }
         }
+    }
+
+    /** 子页面顶栏（include_title）的标题和返回键。 */
+    protected void setPageTitle(CharSequence title) {
+        ((TextView) findViewById(R.id.tv_title)).setText(title);
+        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
     }
 
     protected void initListener() {

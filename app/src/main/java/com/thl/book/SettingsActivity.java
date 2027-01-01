@@ -3,7 +3,7 @@ package com.thl.book;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.Switch;
+import androidx.appcompat.widget.SwitchCompat;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -11,11 +11,12 @@ import java.util.concurrent.TimeUnit;
 
 import com.thl.book.base.BaseActivity;
 import com.thl.book.fanqie.FanqieAccount;
+import com.thl.reader.util.UiTheme;
 
 public class SettingsActivity extends BaseActivity {
 
-    private Switch switchDownloader;
-    private Switch switchStore;
+    private SwitchCompat switchDownloader;
+    private SwitchCompat switchStore;
     private View groupDownloader;
     private View groupStore;
     private EditText etDownloaderUrl;
@@ -32,7 +33,7 @@ public class SettingsActivity extends BaseActivity {
 
     @Override
     protected void initView() {
-        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+        setPageTitle("服务器设置");
 
         switchDownloader = findViewById(R.id.switch_downloader);
         switchStore      = findViewById(R.id.switch_store);
@@ -122,14 +123,13 @@ public class SettingsActivity extends BaseActivity {
         ((TextView) findViewById(R.id.tv_fanqie_name)).setText("番茄账号：" + FanqieAccount.getName(this)
                 + (FanqieAccount.isExpired(this) ? "（登录已过期）" : ""));
         findViewById(R.id.btn_fanqie_logout).setOnClickListener(v ->
-                new androidx.appcompat.app.AlertDialog.Builder(this)
+                UiTheme.show(new androidx.appcompat.app.AlertDialog.Builder(this)
                         .setMessage("退出番茄账号？本地的书和阅读进度都会保留，只是不再同步。")
                         .setPositiveButton("退出登录", (d, w) -> {
                             FanqieAccount.logout(this);
                             refreshFanqieAccount();
                         })
-                        .setNegativeButton("取消", null)
-                        .show());
+                        .setNegativeButton("取消", null)));
     }
 
     private void refreshLastSyncLabel() {
@@ -154,11 +154,12 @@ public class SettingsActivity extends BaseActivity {
 
     /** Grey out / re-enable all child views inside a group layout. */
     private void setGroupEnabled(View group, boolean enabled) {
-        group.setAlpha(enabled ? 1f : 0.4f);
+        group.setAlpha(enabled ? 1f : 0.5f);
         if (group instanceof android.view.ViewGroup) {
             android.view.ViewGroup vg = (android.view.ViewGroup) group;
             for (int i = 0; i < vg.getChildCount(); i++) {
                 View child = vg.getChildAt(i);
+                if (!(child instanceof EditText)) continue;
                 child.setEnabled(enabled);
                 child.setFocusable(enabled);
                 child.setFocusableInTouchMode(enabled);

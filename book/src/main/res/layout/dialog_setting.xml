@@ -1,224 +1,208 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/layout_setting_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_gravity="bottom"
-    android:background="@color/read_dialog_bg"
-    android:paddingLeft="10dp"
-    android:paddingRight="10dp"
-    android:orientation="vertical">
-    
-    <LinearLayout
+    android:background="@color/bg_card"
+    android:orientation="vertical"
+    android:paddingBottom="8dp">
+
+    <View
         android:layout_width="match_parent"
-        android:layout_height="@dimen/setting_height"
-        android:orientation="horizontal">
+        android:layout_height="1px"
+        android:layout_marginBottom="8dp"
+        android:background="@color/divider_color" />
+
+    <LinearLayout style="@style/sheet_row">
+
         <TextView
             android:id="@+id/tv_dark"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
+            android:layout_height="wrap_content"
             android:text="@string/setting_dark"
-            android:textAlignment="center"
-            android:textSize="16sp"
-            android:textColor="@color/white"
-            android:layout_gravity="center_vertical"
-            />
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
         <SeekBar
             android:id="@+id/sb_brightness"
-            android:layout_width="150dp"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center"
             android:max="100"
-            android:layout_gravity="center_vertical">
-        </SeekBar>
+            android:progressBackgroundTint="@color/divider_color"
+            android:progressTint="@color/sheet_selected"
+            android:thumbTint="@color/sheet_selected" />
 
         <TextView
             android:id="@+id/tv_bright"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:text="@string/setting_bright"
-            android:textAlignment="center"
-            android:textSize="16sp"
-            android:textColor="@color/white"
-            android:layout_gravity="center_vertical"
-            />
-        
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
         <TextView
             android:id="@+id/tv_xitong"
             style="@style/setting_dialog_button"
-            android:layout_marginLeft="10dp"
-            android:textSize="16sp"
+            android:layout_width="88dp"
+            android:layout_marginLeft="12dp"
+            android:layout_weight="0"
             android:text="@string/setting_system" />
+
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/setting_height"
-        android:orientation="horizontal">
+    <LinearLayout style="@style/sheet_row">
+
+        <TextView
+            style="@style/sheet_label"
+            android:text="字号" />
+
         <TextView
             android:id="@+id/tv_subtract"
             style="@style/setting_dialog_button"
-            android:layout_weight="1"
-            android:textSize="30sp"
-            android:background="@null"
-            android:textColor="@color/read_dialog_button_select"
             android:text="@string/setting_subtract" />
+
         <TextView
             android:id="@+id/tv_size"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="3"
-            android:layout_gravity="center_vertical"
-            android:gravity="center"
-            android:textColor="@color/white"
-            android:textSize="16sp"
+            style="@style/setting_dialog_button"
             android:text="64" />
 
         <TextView
             android:id="@+id/tv_add"
             style="@style/setting_dialog_button"
-            android:layout_weight="1"
-            android:textSize="30sp"
-            android:background="@null"
-            android:textColor="@color/read_dialog_button_select"
             android:text="@string/setting_add" />
 
         <TextView
             android:id="@+id/tv_size_default"
             style="@style/setting_dialog_button"
-            android:layout_marginLeft="20dp"
+            android:layout_weight="2"
             android:text="@string/setting_default" />
+
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/setting_height"
-        android:orientation="horizontal">
+    <LinearLayout style="@style/sheet_row">
+
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_gravity="center_vertical"
-            android:gravity="center"
-            android:textColor="@color/white"
-            android:textSize="14sp"
+            style="@style/sheet_label"
             android:text="@string/setting_line_space" />
+
         <TextView
             android:id="@+id/tv_line_space_subtract"
             style="@style/setting_dialog_button"
-            android:layout_weight="1"
-            android:textSize="30sp"
-            android:background="@null"
-            android:textColor="@color/read_dialog_button_select"
             android:text="@string/setting_line_space_subtract" />
+
         <TextView
             android:id="@+id/tv_line_space"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="2"
-            android:layout_gravity="center_vertical"
-            android:gravity="center"
-            android:textColor="@color/white"
-            android:textSize="16sp"
+            style="@style/setting_dialog_button"
             android:text="10" />
+
         <TextView
             android:id="@+id/tv_line_space_add"
             style="@style/setting_dialog_button"
-            android:layout_weight="1"
-            android:textSize="30sp"
-            android:background="@null"
-            android:textColor="@color/read_dialog_button_select"
             android:text="@string/setting_line_space_add" />
+
         <TextView
             android:id="@+id/tv_line_space_default"
             style="@style/setting_dialog_button"
-            android:layout_marginLeft="20dp"
+            android:layout_weight="2"
             android:text="@string/setting_line_space_default" />
+
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/setting_height"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+    <LinearLayout style="@style/sheet_row">
+
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:textColor="@color/white"
-            android:textSize="14sp"
+            style="@style/sheet_label"
             android:text="字体" />
+
         <TextView
             android:id="@+id/tv_font_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="3"
-            android:gravity="center"
-            android:textColor="@color/white"
-            android:textSize="13sp"
+            android:layout_weight="2"
             android:ellipsize="end"
+            android:paddingLeft="8dp"
             android:singleLine="true"
-            android:text="系统默认" />
+            android:text="系统默认"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
         <TextView
             android:id="@+id/tv_font_pick"
             style="@style/setting_dialog_button"
-            android:layout_weight="1"
+            android:layout_weight="1.5"
             android:text="选择" />
+
         <TextView
             android:id="@+id/tv_font_default"
             style="@style/setting_dialog_button"
-            android:layout_marginLeft="10dp"
+            android:layout_weight="1.5"
             android:text="默认" />
+
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/setting_height"
-        android:orientation="horizontal">
+    <LinearLayout style="@style/sheet_row">
 
-        <com.thl.reader.view.CircleImageView
+        <TextView
             android:id="@+id/iv_bg_default"
-            style="@style/setting_dialog_iv"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:src="@color/read_bg_default" />
+            android:contentDescription="背景 默认"
+            android:gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-        <com.thl.reader.view.CircleImageView
+        <TextView
             android:id="@+id/iv_bg_1"
-            style="@style/setting_dialog_iv"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:src="@color/read_bg_1" />
+            android:contentDescription="背景 1"
+            android:gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-        <com.thl.reader.view.CircleImageView
+        <TextView
             android:id="@+id/iv_bg_2"
-            style="@style/setting_dialog_iv"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:src="@color/read_bg_2" />
+            android:contentDescription="背景 2"
+            android:gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-        <com.thl.reader.view.CircleImageView
+        <TextView
             android:id="@+id/iv_bg_3"
-            style="@style/setting_dialog_iv"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:src="@color/read_bg_3" />
+            android:contentDescription="背景 3"
+            android:gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-        <com.thl.reader.view.CircleImageView
+        <TextView
             android:id="@+id/iv_bg_4"
-            style="@style/setting_dialog_iv"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:src="@color/read_bg_4" />
+            android:contentDescription="背景 4"
+            android:gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-        <com.thl.reader.view.CircleImageView
+        <TextView
             android:id="@+id/iv_bg_5"
-            style="@style/setting_dialog_iv"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:src="@color/read_bg_5" />
+            android:contentDescription="背景 5"
+            android:gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
     </LinearLayout>
 
     <!-- 墨水屏模式锁定提示（主界面开启时显示） -->
@@ -226,12 +210,11 @@
         android:id="@+id/tv_eink_lock_notice"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:text="墨水屏模式已开启，背景/翻页/夜间已锁定"
-        android:textColor="#FFAA44"
-        android:textSize="13sp"
         android:gravity="center"
+        android:padding="8dp"
+        android:text="墨水屏模式已开启，背景/翻页/夜间已锁定"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp"
         android:visibility="gone" />
 
 </LinearLayout>

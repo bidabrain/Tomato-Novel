@@ -1,29 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 根布局层叠：内容（BlurTarget）铺满整屏，顶栏和底部导航作为磨砂玻璃浮在其上，
-     内容从两者下面滚过（列表的上/下留白由代码按两者高度设置） -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/activity_album"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/bg_activity"
+    android:orientation="vertical">
 
-    <eightbitlab.com.blurview.BlurTarget
-        android:id="@+id/activity_album"
+    <include layout="@layout/layout_title" />
+
+    <!-- 联网检查新章节状态横条 -->
+    <TextView
+        android:id="@+id/tv_update_status"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/bg_activity">
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/bg_notice"
+        android:gravity="center"
+        android:padding="6dp"
+        android:text="正在检查新章节…"
+        android:textColor="@color/colorAccent"
+        android:textSize="13sp"
+        android:visibility="gone" />
 
-    <!-- Tab content area -->
+    <!-- 番茄进度待选择 / 登录过期 -->
+    <TextView
+        android:id="@+id/tv_fanqie_notice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/bg_notice"
+        android:gravity="center"
+        android:minHeight="40dp"
+        android:padding="8dp"
+        android:textColor="@color/colorAccent"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <!-- 书架 Tab -->
         <LinearLayout
             android:id="@+id/container_bookshelf"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:visibility="visible">
+            android:orientation="vertical">
 
             <!-- 书架头部（问候语 ~ “我的书架”标题行）：运行时移入列表作为第一项，随书籍一起滚动 -->
             <LinearLayout
@@ -38,10 +66,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="16dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="2dp"
                 android:textColor="@color/text_secondary"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:visibility="gone" />
 
             <!-- 搜索栏 + 历史按钮 -->
@@ -49,8 +75,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="16dp"
-                android:layout_marginRight="16dp"
                 android:layout_marginTop="8dp"
+                android:layout_marginRight="4dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -59,134 +85,105 @@
                     android:layout_width="0dp"
                     android:layout_height="44dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_search"
-                    android:drawableLeft="@android:drawable/ic_menu_search"
+                    android:background="@drawable/bg_field"
+                    android:drawableLeft="@drawable/ic_search"
                     android:drawablePadding="8dp"
-                    android:drawableTint="@color/text_hint"
+                    android:drawableTint="@color/text_secondary"
                     android:hint="搜索书名…"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
-                    android:paddingLeft="14dp"
+                    android:paddingLeft="10dp"
                     android:paddingRight="14dp"
                     android:singleLine="true"
                     android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_hint"
+                    android:textColorHint="@color/text_secondary"
                     android:textSize="14sp" />
 
                 <ImageButton
                     android:id="@+id/ib_history"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_marginLeft="4dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_item_sel"
                     android:contentDescription="搜索历史"
                     android:scaleType="center"
-                    android:src="@drawable/ic_history"
-                    android:tint="@color/text_hint" />
+                    android:src="@drawable/ic_time"
+                    android:tint="@color/text_primary" />
 
             </LinearLayout>
 
-            <!-- 继续阅读 Banner 卡片（封面全屏填充 + 渐变叠加） -->
-            <androidx.cardview.widget.CardView
+            <!-- 继续阅读 -->
+            <LinearLayout
                 android:id="@+id/card_continue_banner"
                 android:layout_width="match_parent"
-                android:layout_height="160dp"
+                android:layout_height="wrap_content"
                 android:layout_marginLeft="16dp"
-                android:layout_marginRight="16dp"
                 android:layout_marginTop="12dp"
-                android:visibility="gone"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                android:layout_marginRight="16dp"
+                android:background="@drawable/bg_hero"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="16dp"
+                android:paddingTop="12dp"
+                android:paddingRight="20dp"
+                android:paddingBottom="12dp"
+                android:visibility="gone">
 
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginRight="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                    <!-- 全屏封面背景 -->
-                    <ImageView
-                        android:id="@+id/iv_banner_cover"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="封面"
-                        android:scaleType="centerCrop"
-                        android:src="@mipmap/cover_default_new" />
-
-                    <!-- 渐变遮罩：左侧不透明 → 右侧透明 -->
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/bg_banner_gradient" />
-
-                    <!-- 文字区域：左下角 -->
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/tv_banner_title"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="bottom|start"
-                        android:orientation="vertical"
-                        android:padding="14dp">
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="@color/text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
 
-                        <!-- 书名 -->
-                        <TextView
-                            android:id="@+id/tv_banner_title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:ellipsize="end"
-                            android:maxLines="2"
-                            android:textColor="#FFFFFF"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tv_banner_progress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
 
-                        <!-- 进度文字 -->
-                        <TextView
-                            android:id="@+id/tv_banner_progress"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:textColor="#CCFFFFFF"
-                            android:textSize="11sp" />
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_progress_track">
 
-                        <!-- 进度条 -->
-                        <FrameLayout
-                            android:layout_width="160dp"
+                        <View
+                            android:id="@+id/v_banner_progress_fill"
+                            android:layout_width="0dp"
                             android:layout_height="3dp"
-                            android:layout_marginTop="6dp">
+                            android:background="@drawable/bg_progress_fill" />
 
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="3dp"
-                                android:background="#44FFFFFF" />
+                    </FrameLayout>
 
-                            <View
-                                android:id="@+id/v_banner_progress_fill"
-                                android:layout_width="0dp"
-                                android:layout_height="3dp"
-                                android:background="#FFFFFF" />
-
-                        </FrameLayout>
-
-                    </LinearLayout>
-
-                    <!-- 继续阅读按钮：右下角 -->
                     <TextView
                         android:id="@+id/btn_continue_read"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="bottom|end"
-                        android:layout_marginBottom="14dp"
-                        android:layout_marginRight="14dp"
-                        android:background="@drawable/bg_read_btn_outline"
-                        android:paddingLeft="12dp"
-                        android:paddingRight="12dp"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp"
-                        android:text="继续阅读 →"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp" />
+                        style="@style/Ui.Pill"
+                        android:layout_marginTop="12dp"
+                        android:text="继续阅读 ›" />
 
-                </FrameLayout>
+                </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+                <com.thl.book.view.CoverView
+                    android:id="@+id/iv_banner_cover"
+                    android:layout_width="78dp"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="封面"
+                    android:scaleType="centerCrop"
+                    android:src="@mipmap/cover_default_new" />
+
+            </LinearLayout>
 
             <!-- 统计数据行（本周阅读、累计天数、收藏书籍） -->
             <LinearLayout
@@ -194,166 +191,143 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="16dp"
-                android:layout_marginRight="16dp"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card_rounded"
+                android:layout_marginRight="16dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal"
-                android:padding="12dp"
                 android:visibility="gone">
 
-                <!-- 本周阅读 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_marginRight="8dp"
+                    android:background="@drawable/bg_card_rounded"
                     android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription=""
-                        android:src="@drawable/ic_time"
-                        android:tint="#E5492C" />
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
 
                     <TextView
                         android:id="@+id/tv_stat_weekly"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="24dp"
+                        android:gravity="center"
+                        app:autoSizeMaxTextSize="16sp"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeTextType="uniform"
+                        android:maxLines="1"
                         android:text="0分钟"
                         android:textColor="@color/text_primary"
-                        android:textSize="18sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
                         android:text="本周阅读"
-                        android:textColor="@color/text_hint"
-                        android:textSize="11sp" />
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
 
                 </LinearLayout>
 
-                <!-- 竖向分隔线 -->
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="match_parent"
-                    android:background="@color/divider_color" />
-
-                <!-- 累计阅读天数 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_marginRight="8dp"
+                    android:background="@drawable/bg_card_rounded"
                     android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription=""
-                        android:src="@drawable/ic_calendar"
-                        android:tint="#4CAF50" />
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
 
                     <TextView
                         android:id="@+id/tv_stat_days"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="24dp"
+                        android:gravity="center"
+                        app:autoSizeMaxTextSize="16sp"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeTextType="uniform"
+                        android:maxLines="1"
                         android:text="0天"
                         android:textColor="@color/text_primary"
-                        android:textSize="18sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
                         android:text="累计阅读"
-                        android:textColor="@color/text_hint"
-                        android:textSize="11sp" />
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
 
                 </LinearLayout>
 
-                <!-- 竖向分隔线 -->
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="match_parent"
-                    android:background="@color/divider_color" />
-
-                <!-- 收藏书籍 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:background="@drawable/bg_card_rounded"
                     android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription=""
-                        android:src="@drawable/ic_book_small"
-                        android:tint="#2196F3" />
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
 
                     <TextView
                         android:id="@+id/tv_stat_books"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="24dp"
+                        android:gravity="center"
+                        app:autoSizeMaxTextSize="16sp"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeTextType="uniform"
+                        android:maxLines="1"
                         android:text="0本"
                         android:textColor="@color/text_primary"
-                        android:textSize="18sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
                         android:text="收藏书籍"
-                        android:textColor="@color/text_hint"
-                        android:textSize="11sp" />
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
 
                 </LinearLayout>
 
             </LinearLayout>
 
-            <!-- 保留旧 IDs 兼容性（hidden） -->
-            <TextView android:id="@+id/tv_weekly_time" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-            <TextView android:id="@+id/tv_weekly_number" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-            <TextView android:id="@+id/tv_weekly_unit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-            <TextView android:id="@+id/tv_sync_label" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-            <View android:id="@+id/row_top_cards" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-            <View android:id="@+id/card_continue_reading" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-            <View android:id="@+id/card_weekly_time" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-            <TextView android:id="@+id/tv_continue_title" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-            <TextView android:id="@+id/tv_continue_progress" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-
             <!-- 我的书架 标题行 -->
             <LinearLayout
                 android:id="@+id/row_shelf_header"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingLeft="16dp"
-                android:paddingRight="16dp"
+                android:paddingRight="8dp"
                 android:visibility="gone">
 
                 <TextView
+                    style="@style/Ui.Section"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="我的书架"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:text="我的书架" />
 
                 <TextView
                     android:id="@+id/tv_manage"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="8dp"
-                    android:paddingRight="8dp"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
                     android:text="管理"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
@@ -361,10 +335,47 @@
                 <TextView
                     android:id="@+id/tv_sort"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:drawableRight="@drawable/ic_expand_more"
+                    android:drawablePadding="2dp"
+                    android:drawableTint="@color/colorAccent"
+                    android:gravity="center"
                     android:paddingLeft="8dp"
-                    android:text="最近阅读 ▼"
-                    android:textColor="@color/colorPrimary"
+                    android:paddingRight="8dp"
+                    android:text="最近阅读"
+                    android:textColor="@color/colorAccent"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+            <!-- 书架为空 -->
+            <LinearLayout
+                android:id="@+id/layout_shelf_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingTop="140dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_nav_bookshelf"
+                    android:tint="@color/text_secondary" />
+
+                <TextView
+                    style="@style/Ui.Section"
+                    android:layout_marginTop="12dp"
+                    android:text="书架还是空的" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="搜索书名，或从右上角添加本地图书"
+                    android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
             </LinearLayout>
@@ -372,7 +383,6 @@
             </LinearLayout>
             <!-- /shelf_header -->
 
-            <!-- 下拉刷新用 SwipeRefreshLayout：圆形指示器可以下移到磨砂玻璃顶栏下方 -->
             <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
                 android:id="@+id/refresh"
                 android:layout_width="match_parent"
@@ -382,10 +392,10 @@
                     android:id="@+id/recyclerview"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:paddingLeft="8dp"
-                    android:paddingRight="8dp"
-                    android:paddingTop="4dp"
-                    android:clipToPadding="false" />
+                    android:clipToPadding="false"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:paddingBottom="12dp" />
 
             </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
@@ -400,84 +410,20 @@
 
     </FrameLayout>
 
-    </eightbitlab.com.blurview.BlurTarget>
-
-    <!-- 顶栏：磨砂玻璃浮层（延伸到状态栏后面），下方附带检查新章节状态横条 -->
-    <eightbitlab.com.blurview.BlurView
-        android:id="@+id/title_glass"
+    <!-- 底部导航。系统导航栏的高度由 BaseActivity 加在底部 -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_nav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="top"
-        android:background="@color/bg_card">
+        android:background="@drawable/bg_top_line"
+        android:minHeight="64dp"
+        app:elevation="0dp"
+        app:itemBackground="@drawable/bg_nav_item"
+        app:itemIconTint="@color/nav_color_selector"
+        app:itemTextAppearanceActive="@style/NavLabel.Active"
+        app:itemTextAppearanceInactive="@style/NavLabel"
+        app:itemTextColor="@color/nav_color_selector"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav_menu" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <include layout="@layout/layout_title" />
-
-            <!-- 联网检查新章节状态横条 -->
-            <TextView
-                android:id="@+id/tv_update_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="#FFF3E0"
-                android:gravity="center"
-                android:paddingTop="7dp"
-                android:paddingBottom="7dp"
-                android:text="正在检查新章节…"
-                android:textColor="#BF360C"
-                android:textSize="13sp"
-                android:visibility="gone" />
-
-            <!-- 番茄进度待选择 / 登录过期 -->
-            <TextView
-                android:id="@+id/tv_fanqie_notice"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="#FFF3E0"
-                android:gravity="center"
-                android:minHeight="40dp"
-                android:padding="8dp"
-                android:textColor="#BF360C"
-                android:textSize="13sp"
-                android:visibility="gone" />
-
-            <!-- 底部细分隔线 -->
-            <View
-                android:id="@+id/title_glass_divider"
-                android:layout_width="match_parent"
-                android:layout_height="0.5dp"
-                android:background="@color/glass_nav_stroke" />
-
-        </LinearLayout>
-
-    </eightbitlab.com.blurview.BlurView>
-
-    <!-- 底部导航：悬浮胶囊。背景/模糊由 GlassHelper 按 E-ink 设置切换；
-         圆角裁剪在代码里设置（outline），底部外边距会再加上系统导航栏高度 -->
-    <eightbitlab.com.blurview.BlurView
-        android:id="@+id/bottom_nav_glass"
-        android:layout_width="220dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="12dp"
-        android:background="@color/bg_nav"
-        android:foreground="@drawable/bg_nav_capsule_stroke">
-
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottom_nav"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:background="@android:color/transparent"
-            app:elevation="0dp"
-            app:itemBackground="@drawable/bg_nav_item"
-            app:itemIconTint="@color/nav_color_selector"
-            app:itemTextColor="@color/nav_color_selector"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/bottom_nav_menu" />
-
-    </eightbitlab.com.blurview.BlurView>
-
-</FrameLayout>
+</LinearLayout>

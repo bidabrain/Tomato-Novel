@@ -2,11 +2,14 @@ package com.thl.reader.dialog;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Display;
-import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.SeekBar;
@@ -14,7 +17,6 @@ import android.widget.TextView;
 
 import com.thl.reader.Config;
 import com.thl.reader.util.DisplayUtils;
-import com.thl.reader.view.CircleImageView;
 
 /**
  * Created by Administrator on 2016/7/26 0026.
@@ -28,12 +30,8 @@ public class SettingDialog extends Dialog implements View.OnClickListener {
     TextView tv_subtract;
     TextView tv_size;
     TextView tv_add;
-    CircleImageView iv_bg_default;
-    CircleImageView iv_bg1;
-    CircleImageView iv_bg2;
-    CircleImageView iv_bg3;
-    CircleImageView iv_bg4;
-    CircleImageView iv_bg5;
+    /** 顺序就是背景编号 Config.BOOK_BG_* */
+    private final TextView[] backgrounds = new TextView[BG_IDS.length];
     TextView tv_size_default;
     TextView tv_line_space_subtract;
     TextView tv_line_space;
@@ -42,6 +40,13 @@ public class SettingDialog extends Dialog implements View.OnClickListener {
     TextView tv_font_name;
     TextView tv_font_pick;
     TextView tv_font_default;
+
+    private static final int[] BG_IDS = {com.thl.reader.R.id.iv_bg_default, com.thl.reader.R.id.iv_bg_1,
+            com.thl.reader.R.id.iv_bg_2, com.thl.reader.R.id.iv_bg_3,
+            com.thl.reader.R.id.iv_bg_4, com.thl.reader.R.id.iv_bg_5};
+    private static final int[] BG_COLORS = {com.thl.reader.R.color.read_bg_default, com.thl.reader.R.color.read_bg_1,
+            com.thl.reader.R.color.read_bg_2, com.thl.reader.R.color.read_bg_3,
+            com.thl.reader.R.color.read_bg_4, com.thl.reader.R.color.read_bg_5};
 
     private Config config;
     private Boolean isSystem;
@@ -70,7 +75,6 @@ public class SettingDialog extends Dialog implements View.OnClickListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setGravity(Gravity.BOTTOM);
         setContentView(com.thl.reader.R.layout.dialog_setting);
 
         tv_dark = (TextView) findViewById(com.thl.reader.R.id.tv_dark);
@@ -80,12 +84,7 @@ public class SettingDialog extends Dialog implements View.OnClickListener {
         tv_subtract = (TextView) findViewById(com.thl.reader.R.id.tv_subtract);
         tv_size = (TextView) findViewById(com.thl.reader.R.id.tv_size);
         tv_add = (TextView) findViewById(com.thl.reader.R.id.tv_add);
-        iv_bg_default = (CircleImageView) findViewById(com.thl.reader.R.id.iv_bg_default);
-        iv_bg1 = (CircleImageView) findViewById(com.thl.reader.R.id.iv_bg_1);
-        iv_bg2 = (CircleImageView) findViewById(com.thl.reader.R.id.iv_bg_2);
-        iv_bg3 = (CircleImageView) findViewById(com.thl.reader.R.id.iv_bg_3);
-        iv_bg4 = (CircleImageView) findViewById(com.thl.reader.R.id.iv_bg_4);
-        iv_bg5 = (CircleImageView) findViewById(com.thl.reader.R.id.iv_bg_5);
+        for (int i = 0; i < BG_IDS.length; i++) backgrounds[i] = findViewById(BG_IDS[i]);
         tv_size_default = (TextView) findViewById(com.thl.reader.R.id.tv_size_default);
         tv_line_space_subtract = (TextView) findViewById(com.thl.reader.R.id.tv_line_space_subtract);
         tv_line_space = (TextView) findViewById(com.thl.reader.R.id.tv_line_space);
@@ -101,23 +100,14 @@ public class SettingDialog extends Dialog implements View.OnClickListener {
         findViewById(com.thl.reader.R.id.tv_subtract).setOnClickListener(this);
         findViewById(com.thl.reader.R.id.tv_add).setOnClickListener(this);
         findViewById(com.thl.reader.R.id.tv_size_default).setOnClickListener(this);
-        findViewById(com.thl.reader.R.id.iv_bg_default).setOnClickListener(this);
-        findViewById(com.thl.reader.R.id.iv_bg_1).setOnClickListener(this);
-        findViewById(com.thl.reader.R.id.iv_bg_2).setOnClickListener(this);
-        findViewById(com.thl.reader.R.id.iv_bg_3).setOnClickListener(this);
-        findViewById(com.thl.reader.R.id.iv_bg_4).setOnClickListener(this);
-        findViewById(com.thl.reader.R.id.iv_bg_5).setOnClickListener(this);
+        for (TextView bg : backgrounds) bg.setOnClickListener(this);
         findViewById(com.thl.reader.R.id.tv_line_space_subtract).setOnClickListener(this);
         findViewById(com.thl.reader.R.id.tv_line_space_add).setOnClickListener(this);
         findViewById(com.thl.reader.R.id.tv_line_space_default).setOnClickListener(this);
         findViewById(com.thl.reader.R.id.tv_font_pick).setOnClickListener(this);
         findViewById(com.thl.reader.R.id.tv_font_default).setOnClickListener(this);
 
-        WindowManager m = getWindow().getWindowManager();
-        Display d = m.getDefaultDisplay();
-        WindowManager.LayoutParams p = getWindow().getAttributes();
-        p.width = d.getWidth();
-        getWindow().setAttributes(p);
+        SheetStyle.bottom(this);
 
         FONT_SIZE_MIN = (int) getContext().getResources().getDimension(com.thl.reader.R.dimen.reading_min_text_size);
         FONT_SIZE_MAX = (int) getContext().getResources().getDimension(com.thl.reader.R.dimen.reading_max_text_size);
@@ -151,20 +141,12 @@ public class SettingDialog extends Dialog implements View.OnClickListener {
         }
 
         //初始化字体
-        selectBg(config.getBookBgType());
+        selectBg(config.isEinkMode() ? Config.BOOK_BG_5 : config.getBookBgType());
 
-        // 墨水屏模式开启时：锁定背景选择，显示提示，改为白底黑字
+        // 墨水屏模式开启时：锁定背景选择，显示提示
         if (config.isEinkMode()) {
-            float dim = 0.35f;
-            iv_bg_default.setAlpha(dim); iv_bg_default.setClickable(false);
-            iv_bg1.setAlpha(dim); iv_bg1.setClickable(false);
-            iv_bg2.setAlpha(dim); iv_bg2.setClickable(false);
-            iv_bg3.setAlpha(dim); iv_bg3.setClickable(false);
-            iv_bg4.setAlpha(dim); iv_bg4.setClickable(false);
-            iv_bg5.setAlpha(dim); iv_bg5.setClickable(false);
-            View notice = findViewById(com.thl.reader.R.id.tv_eink_lock_notice);
-            if (notice != null) notice.setVisibility(View.VISIBLE);
-            applyEinkStyle();
+            for (TextView bg : backgrounds) bg.setClickable(false);
+            findViewById(com.thl.reader.R.id.tv_eink_lock_notice).setVisibility(View.VISIBLE);
         }
 
         sb_brightness.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -187,81 +169,47 @@ public class SettingDialog extends Dialog implements View.OnClickListener {
         });
     }
 
-    //选择背景
-    /** 墨水屏模式：对话框改为白底黑字（递归遍历所有 TextView，包括无 ID 的标签） */
-    private void applyEinkStyle() {
-        int white = 0xFFFFFFFF;
-        int black = 0xFF000000;
-        View root = findViewById(com.thl.reader.R.id.layout_setting_root);
-        if (root != null) {
-            root.setBackgroundColor(white);
-            if (root instanceof android.view.ViewGroup) {
-                setAllTextViewsColor((android.view.ViewGroup) root, black);
-            }
-        }
-    }
-
-    private void setAllTextViewsColor(android.view.ViewGroup parent, int color) {
-        for (int i = 0; i < parent.getChildCount(); i++) {
-            View child = parent.getChildAt(i);
-            if (child instanceof TextView) {
-                ((TextView) child).setTextColor(color);
-            } else if (child instanceof android.view.ViewGroup) {
-                setAllTextViewsColor((android.view.ViewGroup) child, color);
-            }
-        }
-    }
-
+    /** 选中的背景外面多一圈；墨水屏看不出颜色，改写编号。 */
     private void selectBg(int type) {
-        switch (type) {
-            case Config.BOOK_BG_DEFAULT:
-                iv_bg_default.setBorderWidth(DisplayUtils.dp2px(getContext(), 2));
-                iv_bg1.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg2.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg3.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg4.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg5.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                break;
-            case Config.BOOK_BG_1:
-                iv_bg_default.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg1.setBorderWidth(DisplayUtils.dp2px(getContext(), 2));
-                iv_bg2.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg3.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg4.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg5.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                break;
-            case Config.BOOK_BG_2:
-                iv_bg_default.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg1.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg2.setBorderWidth(DisplayUtils.dp2px(getContext(), 2));
-                iv_bg3.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg4.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg5.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                break;
-            case Config.BOOK_BG_3:
-                iv_bg_default.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg1.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg2.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg3.setBorderWidth(DisplayUtils.dp2px(getContext(), 2));
-                iv_bg4.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg5.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                break;
-            case Config.BOOK_BG_4:
-                iv_bg_default.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg1.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg2.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg3.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg4.setBorderWidth(DisplayUtils.dp2px(getContext(), 2));
-                iv_bg5.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                break;
-            case Config.BOOK_BG_5:
-                iv_bg_default.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg1.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg2.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg3.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg4.setBorderWidth(DisplayUtils.dp2px(getContext(), 0));
-                iv_bg5.setBorderWidth(DisplayUtils.dp2px(getContext(), 2));
-                break;
+        boolean eink = config.isEinkMode();
+        int ink = getContext().getResources().getColor(com.thl.reader.R.color.text_primary);
+        int thin = DisplayUtils.dp2px(getContext(), 1);
+        for (int i = 0; i < backgrounds.length; i++) {
+            GradientDrawable ring = new GradientDrawable();
+            ring.setShape(GradientDrawable.OVAL);
+            if (i == type) ring.setStroke(thin * 2, ink);
+            GradientDrawable dot = new GradientDrawable();
+            dot.setShape(GradientDrawable.OVAL);
+            dot.setColor(eink ? Color.WHITE : getContext().getResources().getColor(BG_COLORS[i]));
+            dot.setStroke(thin, ink);
+            dot.setSize(thin * 30, thin * 30);
+            ring.setSize(thin * 40, thin * 40);
+            TextView view = backgrounds[i];
+            view.setBackground(new Centered(ring, dot, thin * 40, thin * 30));
+            view.setText(!eink ? "" : i == 0 ? "默" : String.valueOf(i));
+            view.setSelected(i == type);
+        }
+    }
+
+    /** 在格子中间画两个同心圆，格子多宽都不变形。 */
+    private static final class Centered extends LayerDrawable {
+        private final int outer, inner;
+
+        Centered(Drawable ring, Drawable dot, int outer, int inner) {
+            super(new Drawable[]{ring, dot});
+            this.outer = outer;
+            this.inner = inner;
+        }
+
+        @Override
+        protected void onBoundsChange(Rect b) {
+            super.onBoundsChange(b);
+            int[] sizes = {outer, inner};
+            for (int i = 0; i < 2; i++) {
+                int half = sizes[i] / 2;
+                getDrawable(i).setBounds(b.centerX() - half, b.centerY() - half,
+                        b.centerX() + half, b.centerY() + half);
+            }
         }
     }
 
@@ -281,13 +229,7 @@ public class SettingDialog extends Dialog implements View.OnClickListener {
 
     //设置按钮选择的背景
     private void setTextViewSelect(TextView textView, Boolean isSelect) {
-        if (isSelect) {
-            textView.setBackgroundDrawable(getContext().getResources().getDrawable(com.thl.reader.R.drawable.button_select_bg));
-            textView.setTextColor(getContext().getResources().getColor(com.thl.reader.R.color.read_dialog_button_select));
-        } else {
-            textView.setBackgroundDrawable(getContext().getResources().getDrawable(com.thl.reader.R.drawable.button_bg));
-            textView.setTextColor(getContext().getResources().getColor(com.thl.reader.R.color.white));
-        }
+        SheetStyle.select(textView, isSelect);
     }
 
     private void applyCompat() {
@@ -334,29 +276,12 @@ public class SettingDialog extends Dialog implements View.OnClickListener {
         } else if (i == com.thl.reader.R.id.tv_line_space_default) {
             defaultLineSpace();
 
-        } else if (i == com.thl.reader.R.id.iv_bg_default) {
-            setBookBg(Config.BOOK_BG_DEFAULT);
-            selectBg(Config.BOOK_BG_DEFAULT);
-
-        } else if (i == com.thl.reader.R.id.iv_bg_1) {
-            setBookBg(Config.BOOK_BG_1);
-            selectBg(Config.BOOK_BG_1);
-
-        } else if (i == com.thl.reader.R.id.iv_bg_2) {
-            setBookBg(Config.BOOK_BG_2);
-            selectBg(Config.BOOK_BG_2);
-
-        } else if (i == com.thl.reader.R.id.iv_bg_3) {
-            setBookBg(Config.BOOK_BG_3);
-            selectBg(Config.BOOK_BG_3);
-
-        } else if (i == com.thl.reader.R.id.iv_bg_4) {
-            setBookBg(Config.BOOK_BG_4);
-            selectBg(Config.BOOK_BG_4);
-
-        } else if (i == com.thl.reader.R.id.iv_bg_5) {
-            setBookBg(Config.BOOK_BG_5);
-            selectBg(Config.BOOK_BG_5);
+        } else {
+            for (int type = 0; type < BG_IDS.length; type++) {
+                if (i != BG_IDS[type]) continue;
+                setBookBg(type);
+                selectBg(type);
+            }
         }
     }
 

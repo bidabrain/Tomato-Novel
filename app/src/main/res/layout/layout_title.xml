@@ -1,34 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 外层只负责背景和状态栏 paddingTop（BaseActivity 设置）；控件放在固定 56dp 的内层。
+<!-- 主界面顶栏。外层只负责状态栏 paddingTop（BaseActivity 设置）；控件放在固定 56dp 的内层。
      不能直接在 wrap_content 的 RelativeLayout 上加 paddingTop：其 centerVertical 会忽略 padding，
      控件整体上移半个状态栏，被状态栏遮挡。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/title_bar"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/bg_card">
+    android:layout_height="wrap_content">
 
 <RelativeLayout
     android:layout_width="match_parent"
     android:layout_height="56dp"
-    android:paddingLeft="12dp"
+    android:paddingLeft="16dp"
     android:paddingRight="4dp">
-
-    <!-- 返回按钮，供子页面使用 -->
-    <ImageButton
-        android:id="@+id/ib_back"
-        android:layout_width="wrap_content"
-        android:layout_height="56dp"
-        android:layout_alignParentLeft="true"
-        android:layout_centerVertical="true"
-        android:background="@drawable/bg_item_sel"
-        android:contentDescription="@string/app_name"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:scaleType="center"
-        android:visibility="gone"
-        android:src="@drawable/img_back"
-        android:tint="@color/text_primary" />
 
     <!-- 电纸书模式开关，左侧，仅主书架界面显示 -->
     <androidx.appcompat.widget.SwitchCompat
@@ -41,8 +25,12 @@
         android:paddingRight="8dp"
         android:text="E-ink"
         android:textColor="@color/text_secondary"
-        android:textSize="11sp"
-        android:visibility="gone" />
+        android:textSize="12sp"
+        android:thumb="@drawable/switch_thumb"
+        android:visibility="gone"
+        app:switchMinWidth="36dp"
+        app:switchPadding="4dp"
+        app:track="@drawable/switch_track" />
 
     <!-- 标题：居中 -->
     <TextView
@@ -51,7 +39,7 @@
         android:layout_height="56dp"
         android:layout_centerInParent="true"
         android:gravity="center"
-        android:text="番茄阅读"
+        android:text="书架"
         android:textColor="@color/text_primary"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -71,7 +59,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginRight="4dp"
-            android:textColor="@color/text_hint"
+            android:textColor="@color/text_secondary"
             android:textSize="10sp"
             android:visibility="gone" />
 
@@ -84,8 +72,12 @@
             android:paddingRight="4dp"
             android:text="同步"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp"
-            android:visibility="gone" />
+            android:textSize="12sp"
+            android:thumb="@drawable/switch_thumb"
+            android:visibility="gone"
+            app:switchMinWidth="36dp"
+            app:switchPadding="4dp"
+            app:track="@drawable/switch_track" />
 
         <!-- 更多菜单 -->
         <ImageButton
@@ -97,18 +89,6 @@
             android:scaleType="center"
             android:visibility="gone"
             android:src="@drawable/img_more"
-            android:tint="@color/text_primary" />
-
-        <!-- 书城搜索图标 -->
-        <ImageButton
-            android:id="@+id/ib_search"
-            android:layout_width="40dp"
-            android:layout_height="56dp"
-            android:background="@drawable/bg_item_sel"
-            android:contentDescription="@string/app_name"
-            android:scaleType="center"
-            android:visibility="gone"
-            android:src="@android:drawable/ic_menu_search"
             android:tint="@color/text_primary" />
 
     </LinearLayout>

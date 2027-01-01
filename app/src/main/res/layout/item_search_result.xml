@@ -2,116 +2,99 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card_rounded"
-    android:layout_marginLeft="12dp"
-    android:layout_marginRight="12dp"
-    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_item_sel"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:paddingLeft="16dp"
+    android:paddingTop="14dp">
 
-    <!-- 封面（圆角裁剪） -->
-    <androidx.cardview.widget.CardView
-        xmlns:app="http://schemas.android.com/apk/res-auto"
+    <com.thl.book.view.CoverView
+        android:id="@+id/iv_cover"
         android:layout_width="60dp"
-        android:layout_height="80dp"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="0dp">
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:contentDescription="封面"
+        android:scaleType="centerCrop"
+        android:src="@mipmap/cover_default_new" />
 
-        <ImageView
-            android:id="@+id/iv_cover"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:src="@mipmap/cover_default_new"
-            android:contentDescription="封面" />
-
-    </androidx.cardview.widget.CardView>
-
-    <!-- 中部文字信息 -->
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_marginLeft="12dp"
+        android:layout_marginRight="16dp"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:background="@drawable/bg_bottom_line"
+        android:minHeight="94dp"
+        android:paddingBottom="14dp">
+
+        <TextView
+            android:id="@+id/btn_add"
+            style="@style/Ui.Pill.Soft"
+            android:layout_alignParentRight="true"
+            android:layout_marginLeft="8dp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:text="加入书架" />
 
         <TextView
             android:id="@+id/tv_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_toLeftOf="@id/btn_add"
             android:ellipsize="end"
-            android:lines="1"
+            android:maxLines="2"
             android:textColor="@color/text_primary"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tv_author"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_below="@id/tv_name"
             android:layout_marginTop="3dp"
+            android:layout_toLeftOf="@id/btn_add"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
 
-        <!-- 简介 -->
         <TextView
             android:id="@+id/tv_summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_below="@id/tv_author"
+            android:layout_marginTop="5dp"
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <!-- 字数 + 状态行 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
+            android:layout_below="@id/tv_summary"
+            android:layout_marginTop="5dp"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/tv_word_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginRight="8dp"
                 android:textColor="@color/text_hint"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tv_status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="8dp"
-                android:background="@drawable/bg_status_badge"
-                android:paddingLeft="6dp"
-                android:paddingRight="6dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:textColor="@color/colorPrimary"
-                android:textSize="10sp"
+                android:textColor="@color/colorAccent"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
         </LinearLayout>
 
-    </LinearLayout>
-
-    <!-- 加入书架按钮 -->
-    <TextView
-        android:id="@+id/btn_add"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical"
-        android:layout_marginLeft="8dp"
-        android:background="@color/colorPrimary"
-        android:gravity="center"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:text="加入\n书架"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp" />
+    </RelativeLayout>
 
 </LinearLayout>

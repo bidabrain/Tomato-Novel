@@ -2,12 +2,17 @@ package com.thl.reader.base;
 
 import android.app.Activity;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AppCompatActivity;
+import android.widget.TextView;
 import android.widget.Toast;
+
+import com.thl.reader.R;
+import com.thl.reader.util.UiTheme;
 
 
 public abstract class BaseActivity extends AppCompatActivity {
@@ -24,10 +29,23 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected abstract void initListener();
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        UiTheme.attach(this);
+    }
+
+    /** 顶栏（include_title）的标题和返回键。 */
+    protected void setPageTitle(CharSequence title) {
+        ((TextView) findViewById(R.id.tv_title)).setText(title);
+        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         setContentView(getLayoutRes());
+        UiTheme.bars(getWindow(), this, R.color.bg_card);
         initData();
         initListener();
     }

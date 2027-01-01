@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 书城：头部（搜索 ~ 精选推荐标题）运行时移入网格列表作为第一项，随书籍一起滚动，
-     从磨砂玻璃顶栏下面滚过；加载/出错提示叠在列表上方 -->
+<!-- 书城：头部（搜索 ~ 精选推荐标题）运行时移入网格列表作为第一项，随书籍一起滚动；
+     加载/出错提示叠在列表上方 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_activity">
@@ -20,27 +19,26 @@
             android:layout_height="44dp"
             android:layout_marginLeft="16dp"
             android:layout_marginRight="16dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_search"
-            android:drawableLeft="@android:drawable/ic_menu_search"
+            android:background="@drawable/bg_field"
+            android:drawableLeft="@drawable/ic_search"
             android:drawablePadding="8dp"
-            android:drawableTint="@color/text_hint"
+            android:drawableTint="@color/text_secondary"
             android:hint="搜索书名、作者…"
             android:imeOptions="actionSearch"
             android:inputType="text"
-            android:paddingLeft="14dp"
+            android:paddingLeft="10dp"
             android:paddingRight="14dp"
             android:singleLine="true"
             android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_hint"
+            android:textColorHint="@color/text_secondary"
             android:textSize="14sp" />
-    
+
         <!-- 频道切换：女频 | 男频（数据里没有频道信息时隐藏） -->
         <LinearLayout
             android:id="@+id/row_channel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="6dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingLeft="16dp"
@@ -50,22 +48,28 @@
             <TextView
                 android:id="@+id/tv_channel_female"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
-                android:paddingRight="16dp"
+                android:layout_height="40dp"
+                android:layout_marginRight="20dp"
+                android:background="@drawable/bg_tab_item"
+                android:gravity="center"
+                android:paddingLeft="2dp"
+                android:paddingRight="2dp"
                 android:text="女频"
-                android:textSize="15sp" />
+                android:textColor="@color/tab_text"
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/tv_channel_male"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
-                android:paddingRight="16dp"
+                android:layout_height="40dp"
+                android:layout_marginRight="20dp"
+                android:background="@drawable/bg_tab_item"
+                android:gravity="center"
+                android:paddingLeft="2dp"
+                android:paddingRight="2dp"
                 android:text="男频"
-                android:textSize="15sp" />
+                android:textColor="@color/tab_text"
+                android:textSize="16sp" />
 
         </LinearLayout>
 
@@ -102,18 +106,16 @@
             <TextView
                 android:id="@+id/tv_more_chip"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="4dp"
-                android:layout_marginRight="16dp"
-                android:background="@drawable/bg_more_categories"
+                android:layout_height="40dp"
+                android:drawableRight="@drawable/ic_expand_more"
+                android:drawablePadding="2dp"
+                android:drawableTint="@color/text_primary"
                 android:gravity="center"
-                android:paddingLeft="10dp"
-                android:paddingTop="6dp"
-                android:paddingRight="10dp"
-                android:paddingBottom="6dp"
+                android:paddingLeft="8dp"
+                android:paddingRight="16dp"
                 android:singleLine="true"
-                android:text="更多 ▼"
-                android:textColor="#6B5A53"
+                android:text="更多"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
         </LinearLayout>
@@ -128,7 +130,7 @@
             android:paddingRight="16dp"
             android:paddingBottom="8dp"
             android:visibility="gone" />
-    
+
         <!-- Banner 轮播区 -->
         <FrameLayout
             android:id="@+id/banner_container"
@@ -138,60 +140,52 @@
             android:layout_marginRight="16dp"
             android:layout_marginTop="12dp"
             android:visibility="gone">
-    
-            <androidx.cardview.widget.CardView
+
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/vp_banner"
                 android:layout_width="match_parent"
-                android:layout_height="180dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
-    
-                <androidx.viewpager2.widget.ViewPager2
-                    android:id="@+id/vp_banner"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-    
-            </androidx.cardview.widget.CardView>
-    
+                android:layout_height="140dp"
+                android:background="@drawable/bg_hero" />
+
             <!-- 圆点指示器 -->
             <LinearLayout
                 android:id="@+id/banner_dots"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom|end"
-                android:layout_marginBottom="10dp"
-                android:layout_marginRight="12dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="8dp"
                 android:orientation="horizontal" />
-    
+
         </FrameLayout>
-    
+
         <!-- 精选推荐标题行 -->
         <LinearLayout
             android:id="@+id/row_featured_header"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
             android:visibility="gone">
-    
+
             <TextView
+                style="@style/Ui.Section"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="精选推荐"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-    
+                android:text="精选推荐" />
+
             <TextView
                 android:id="@+id/tv_refresh_books"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="换一批 >"
-                android:textColor="@color/colorPrimary"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:paddingLeft="16dp"
+                android:text="换一批 ›"
+                android:textColor="@color/colorAccent"
                 android:textSize="13sp" />
-    
+
         </LinearLayout>
 
     </LinearLayout>
@@ -207,22 +201,36 @@
             android:id="@+id/rv_books"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="8dp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="12dp"
             android:clipToPadding="false" />
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
         <!-- 加载中 -->
-        <ProgressBar
+        <LinearLayout
             android:id="@+id/progress_loading"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:indeterminateTint="@color/colorPrimary"
-            android:visibility="visible" />
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ProgressBar
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:indeterminateTint="@color/colorAccent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="加载中…"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+        </LinearLayout>
 
         <!-- 加载失败 -->
         <LinearLayout
@@ -238,17 +246,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="加载失败，请检查网络"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
-            <Button
+            <TextView
                 android:id="@+id/btn_retry"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:backgroundTint="@color/colorPrimary"
-                android:text="重试"
-                android:textColor="#FFFFFF" />
+                style="@style/Ui.Button"
+                android:layout_width="120dp"
+                android:layout_marginTop="16dp"
+                android:text="重试" />
 
         </LinearLayout>
 

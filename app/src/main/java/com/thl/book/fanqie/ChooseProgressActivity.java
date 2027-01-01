@@ -3,6 +3,10 @@ package com.thl.book.fanqie;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -52,10 +56,8 @@ public class ChooseProgressActivity extends BaseActivity {
 
     @Override
     protected void initView() {
-        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
-        Eink.apply(findViewById(R.id.root));
+        setPageTitle("选择进度");
         ok = findViewById(R.id.btn_ok);
-        Eink.button(ok, true);
         ok.setEnabled(false);
         // 提示出来以后可能又读了几页，先换成现在的位置
         FanqieAccount.refreshPending(this, () -> {
@@ -106,8 +108,16 @@ public class ChooseProgressActivity extends BaseActivity {
         });
     }
 
-    private static String when(long time) {
-        return time <= 0 ? "" : "（" + new SimpleDateFormat("M月d日 HH:mm", Locale.CHINA).format(new Date(time)) + "）";
+    /** 章节名后面另起一行，用小字写时间。 */
+    private CharSequence option(String text, long time) {
+        if (time <= 0) return text;
+        SpannableStringBuilder s = new SpannableStringBuilder(text).append('\n')
+                .append(new SimpleDateFormat("M月d日 HH:mm", Locale.CHINA).format(new Date(time)));
+        int from = text.length() + 1;
+        s.setSpan(new RelativeSizeSpan(0.86f), from, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        s.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.text_secondary)),
+                from, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
     }
 
     private class Adapter extends RecyclerView.Adapter<Holder> {
@@ -115,7 +125,6 @@ public class ChooseProgressActivity extends BaseActivity {
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
             View v = LayoutInflater.from(parent.getContext())
                     .inflate(R.layout.item_choose_progress, parent, false);
-            Eink.apply(v);
             return new Holder(v);
         }
 
@@ -123,10 +132,10 @@ public class ChooseProgressActivity extends BaseActivity {
         public void onBindViewHolder(@NonNull Holder h, int position) {
             SyncEngine.Diff d = diffs.get(position);
             h.name.setText(d.title);
-            h.local.setText(d.localItem == null ? "本机：还没读过" : "用本机：" + d.localTitle + when(d.localTime));
+            h.local.setText(d.localItem == null ? "本机：还没读过" : option("用本机：" + d.localTitle, d.localTime));
             h.local.setEnabled(d.localItem != null);
             h.cloud.setText(d.cloudItem == null ? "番茄：没有这本的进度"
-                    : "用番茄：" + d.cloudTitle + when(d.cloudTime));
+                    : option("用番茄：" + d.cloudTitle, d.cloudTime));
             h.cloud.setEnabled(d.cloudItem != null);
             h.group.setOnCheckedChangeListener(null);
             int c = choice[position];

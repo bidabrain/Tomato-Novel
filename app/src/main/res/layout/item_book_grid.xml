@@ -1,78 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_item_sel"
-    android:orientation="vertical"
-    android:padding="4dp">
+    android:layout_marginLeft="4dp"
+    android:layout_marginRight="4dp"
+    android:layout_marginBottom="14dp"
+    android:orientation="vertical">
 
-    <androidx.cardview.widget.CardView
+    <com.thl.book.view.CoverView
+        android:id="@+id/iv_cover"
         android:layout_width="match_parent"
-        android:layout_height="120dp"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="0dp">
-
-        <ImageView
-            android:id="@+id/iv_cover"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="封面"
-            android:scaleType="centerCrop"
-            android:src="@mipmap/cover_default_new" />
-
-    </androidx.cardview.widget.CardView>
+        android:layout_height="wrap_content"
+        android:contentDescription="封面"
+        android:scaleType="centerCrop"
+        android:src="@mipmap/cover_default_new" />
 
     <TextView
         android:id="@+id/tv_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
-        android:lines="2"
+        android:maxLines="1"
         android:textColor="@color/text_primary"
-        android:textSize="11sp"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tv_author"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="1dp"
+        android:layout_marginTop="2dp"
         android:ellipsize="end"
-        android:lines="1"
+        android:maxLines="1"
         android:textColor="@color/text_secondary"
-        android:textSize="10sp" />
+        android:textSize="11sp" />
 
-    <!-- 保留旧 tv_intro id for backward compat (hidden) -->
     <TextView
-        android:id="@+id/tv_intro"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone" />
-
-    <LinearLayout
+        android:id="@+id/tv_reads"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <ImageView
-            android:layout_width="12dp"
-            android:layout_height="12dp"
-            android:src="@drawable/ic_star_small"
-            android:contentDescription=""
-            android:tint="#FF9800" />
-
-        <TextView
-            android:id="@+id/tv_reads"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="2dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="10sp" />
-
-    </LinearLayout>
+        android:layout_marginTop="1dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp" />
 
 </LinearLayout>

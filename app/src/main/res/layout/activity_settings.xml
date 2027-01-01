@@ -1,46 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_activity"
     android:orientation="vertical">
 
-    <!-- Title bar -->
-    <LinearLayout
-        android:id="@+id/title_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="56dp"
-        android:background="@color/bg_card"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp">
-
-        <ImageView
-            android:id="@+id/iv_back"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:contentDescription="返回"
-            android:padding="8dp"
-            android:src="@drawable/img_back"
-            android:tint="@color/text_primary" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="服务器设置"
-            android:textColor="@color/text_primary"
-            android:textSize="17sp"
-            android:textStyle="bold" />
-
-    </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider_color" />
+    <include layout="@layout/include_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -51,17 +18,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingLeft="16dp"
+            android:paddingTop="16dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="4dp">
 
-            <!-- ── 番茄账号（登录后才显示） ───────────────────────────── -->
-
+            <!-- 番茄账号（登录后才显示） -->
             <LinearLayout
                 android:id="@+id/group_fanqie"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
+                style="@style/Ui.Card"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
+                android:paddingTop="0dp"
+                android:paddingRight="4dp"
+                android:paddingBottom="0dp"
                 android:visibility="gone">
 
                 <TextView
@@ -79,276 +49,201 @@
                     android:gravity="center"
                     android:minHeight="48dp"
                     android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
                     android:text="退出登录"
-                    android:textColor="@color/colorPrimary"
+                    android:textColor="@color/colorAccent"
                     android:textSize="14sp" />
 
             </LinearLayout>
 
-            <!-- ── Section 1: 搜索 / 下载服务器 ───────────────────────────── -->
+            <!-- 搜索 / 下载服务器 -->
+            <LinearLayout style="@style/Ui.Card">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Ui.Section"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="自定义搜索下载服务器"
+                        android:textSize="16sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_downloader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        app:switchMinWidth="36dp"
+                        android:thumb="@drawable/switch_thumb"
+                        app:track="@drawable/switch_track" />
+
+                </LinearLayout>
 
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="自定义搜索下载服务器"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    style="@style/Ui.Label"
+                    android:layout_marginTop="4dp"
+                    android:text="开启后使用下方地址替换内置服务器"
+                    android:textSize="12sp" />
 
-                <Switch
-                    android:id="@+id/switch_downloader"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                <LinearLayout
+                    android:id="@+id/group_downloader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Ui.Label"
+                        android:layout_marginTop="12dp"
+                        android:text="服务器地址" />
+
+                    <EditText
+                        android:id="@+id/et_downloader_url"
+                        style="@style/Ui.Field"
+                        android:hint="https://your-downloader-server.example.com"
+                        android:inputType="textUri" />
+
+                    <TextView
+                        style="@style/Ui.Label"
+                        android:layout_marginTop="12dp"
+                        android:text="访问密码（未设置密码留空）" />
+
+                    <EditText
+                        android:id="@+id/et_downloader_password"
+                        style="@style/Ui.Field"
+                        android:hint="留空表示无密码"
+                        android:inputType="textPassword" />
+
+                </LinearLayout>
 
             </LinearLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="12dp"
-                android:text="开启后使用下方地址替换内置服务器"
-                android:textColor="@color/text_hint"
-                android:textSize="12sp" />
+            <!-- 书城数据源 -->
+            <LinearLayout style="@style/Ui.Card">
 
-            <LinearLayout
-                android:id="@+id/group_downloader"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Ui.Section"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="自定义书城数据源"
+                        android:textSize="16sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_store"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        app:switchMinWidth="36dp"
+                        android:thumb="@drawable/switch_thumb"
+                        app:track="@drawable/switch_track" />
+
+                </LinearLayout>
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="服务器地址"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    style="@style/Ui.Label"
+                    android:layout_marginTop="4dp"
+                    android:text="开启后使用下方地址替换内置书城地址"
+                    android:textSize="12sp" />
 
-                <EditText
-                    android:id="@+id/et_downloader_url"
+                <LinearLayout
+                    android:id="@+id/group_store"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@color/bg_card"
-                    android:hint="https://your-downloader-server.example.com"
-                    android:inputType="textUri"
-                    android:padding="8dp"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_hint" />
+                    android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="访问密码（未设置密码留空）"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    <TextView
+                        style="@style/Ui.Label"
+                        android:layout_marginTop="12dp"
+                        android:text="数据源地址（latest_ranks.json 完整 URL）" />
 
-                <EditText
-                    android:id="@+id/et_downloader_password"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:background="@color/bg_card"
-                    android:hint="留空表示无密码"
-                    android:inputType="textPassword"
-                    android:padding="8dp"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_hint" />
+                    <EditText
+                        android:id="@+id/et_store_url"
+                        style="@style/Ui.Field"
+                        android:hint="https://username.github.io/FanqieRankTracker/data/latest_ranks.json"
+                        android:inputType="textUri" />
+
+                </LinearLayout>
 
             </LinearLayout>
 
-            <!-- Divider -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="@color/divider_gray" />
+            <!-- WebDAV 同步 -->
+            <LinearLayout style="@style/Ui.Card">
 
-            <!-- ── Section 2: 书城数据源 ───────────────────────────────────── -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                    <TextView
+                        style="@style/Ui.Section"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="WebDAV 同步服务器"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tv_last_sync"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
 
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="自定义书城数据源"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    style="@style/Ui.Label"
+                    android:layout_marginTop="4dp"
+                    android:text="同步开关在主界面右上角，服务器为空时开关锁定"
+                    android:textSize="12sp" />
 
-                <Switch
-                    android:id="@+id/switch_store"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="12dp"
-                android:text="开启后使用下方地址替换内置书城地址"
-                android:textColor="@color/text_hint"
-                android:textSize="12sp" />
-
-            <LinearLayout
-                android:id="@+id/group_store"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
+                <LinearLayout
+                    android:id="@+id/group_webdav"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="数据源地址（latest_ranks.json 完整 URL）"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:orientation="vertical">
 
-                <EditText
-                    android:id="@+id/et_store_url"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:background="@color/bg_card"
-                    android:hint="https://username.github.io/FanqieRankTracker/data/latest_ranks.json"
-                    android:inputType="textUri"
-                    android:padding="8dp"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_hint" />
+                    <TextView
+                        style="@style/Ui.Label"
+                        android:layout_marginTop="12dp"
+                        android:text="服务器地址" />
 
-            </LinearLayout>
+                    <EditText
+                        android:id="@+id/et_webdav_url"
+                        style="@style/Ui.Field"
+                        android:hint="https://your-webdav-server.example.com/dav/"
+                        android:inputType="textUri" />
 
-            <!-- Divider -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="@color/divider_gray" />
+                    <TextView
+                        style="@style/Ui.Label"
+                        android:layout_marginTop="12dp"
+                        android:text="用户名" />
 
-            <!-- ── Section 3: WebDAV 同步 ──────────────────────────────────────── -->
+                    <EditText
+                        android:id="@+id/et_webdav_username"
+                        style="@style/Ui.Field"
+                        android:hint="用户名"
+                        android:inputType="text" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                    <TextView
+                        style="@style/Ui.Label"
+                        android:layout_marginTop="12dp"
+                        android:text="密码" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="WebDAV 同步服务器"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    <EditText
+                        android:id="@+id/et_webdav_password"
+                        style="@style/Ui.Field"
+                        android:hint="密码"
+                        android:inputType="textPassword" />
 
-                <TextView
-                    android:id="@+id/tv_last_sync"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/text_hint"
-                    android:textSize="11sp" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="12dp"
-                android:text="同步开关在主界面右上角，服务器为空时开关锁定"
-                android:textColor="@color/text_hint"
-                android:textSize="12sp" />
-
-            <LinearLayout
-                android:id="@+id/group_webdav"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="服务器地址"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <EditText
-                    android:id="@+id/et_webdav_url"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@color/bg_card"
-                    android:hint="https://your-webdav-server.example.com/dav/"
-                    android:inputType="textUri"
-                    android:padding="8dp"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_hint" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="用户名"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <EditText
-                    android:id="@+id/et_webdav_username"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@color/bg_card"
-                    android:hint="用户名"
-                    android:inputType="text"
-                    android:padding="8dp"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_hint" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="密码"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <EditText
-                    android:id="@+id/et_webdav_password"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:background="@color/bg_card"
-                    android:hint="密码"
-                    android:inputType="textPassword"
-                    android:padding="8dp"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_hint" />
+                </LinearLayout>
 
             </LinearLayout>
 
@@ -356,22 +251,20 @@
 
     </ScrollView>
 
-    <!-- Save button pinned at bottom -->
+    <!-- 保存按钮固定在底部 -->
     <LinearLayout
         android:id="@+id/bottom_action"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_card"
-        android:padding="16dp">
+        android:paddingLeft="16dp"
+        android:paddingTop="8dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="12dp">
 
-        <Button
+        <TextView
             android:id="@+id/btn_save"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:backgroundTint="@color/colorPrimary"
-            android:text="保存"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp" />
+            style="@style/Ui.Button"
+            android:text="保存" />
 
     </LinearLayout>
 

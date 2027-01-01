@@ -67,21 +67,14 @@ public class AccountShelfActivity extends BaseActivity {
 
     @Override
     protected void initView() {
-        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+        setPageTitle("番茄账号书架");
         tabCloud = findViewById(R.id.tab_cloud);
         tabLocal = findViewById(R.id.tab_local);
         status = findViewById(R.id.tv_status);
         refresh = findViewById(R.id.btn_refresh);
         sync = findViewById(R.id.btn_sync);
         download = findViewById(R.id.btn_download);
-        Eink.apply(findViewById(R.id.root));
-        if (!Eink.on(this)) {
-            sync.setBackgroundResource(R.drawable.bg_btn_outline);
-            sync.setTextColor(getResources().getColor(R.color.colorPrimary));
-        } else {
-            Eink.button(sync, false);
-        }
-        Eink.button(download, true);
+        refresh.setVisibility(View.VISIBLE);
         RecyclerView list = findViewById(R.id.recyclerview);
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setItemAnimator(null);
@@ -204,8 +197,6 @@ public class AccountShelfActivity extends BaseActivity {
         }
         tabCloud.setText(cloud == null ? "账号书架" : "账号书架 " + cloud.size());
         tabLocal.setText(cloud == null ? "仅本地" : "仅本地 " + onlyLocal.size());
-        Eink.button(tabCloud, !showLocal);
-        Eink.button(tabLocal, showLocal);
         tabCloud.setSelected(!showLocal);
         tabLocal.setSelected(showLocal);
 
@@ -262,10 +253,7 @@ public class AccountShelfActivity extends BaseActivity {
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
             View v = LayoutInflater.from(parent.getContext())
                     .inflate(R.layout.item_account_book, parent, false);
-            Eink.apply(v);
-            Holder h = new Holder(v);
-            Eink.button(h.add, true);
-            return h;
+            return new Holder(v);
         }
 
         @Override
@@ -287,7 +275,7 @@ public class AccountShelfActivity extends BaseActivity {
                 h.itemView.setOnClickListener(null);
                 h.itemView.setClickable(false);
                 boolean busy = adding.contains(b.id);
-                h.add.setText(busy ? "正在加入" : "加入\n账号书架");
+                h.add.setText(busy ? "正在加入" : "加入账号书架");
                 h.add.setEnabled(!busy);
                 h.add.setOnClickListener(v -> add(b));
                 return;

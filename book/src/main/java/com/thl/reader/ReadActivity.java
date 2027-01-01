@@ -1,12 +1,12 @@
 package com.thl.reader;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -17,17 +17,15 @@ import android.os.Message;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import com.google.android.material.appbar.AppBarLayout;
-import androidx.appcompat.widget.Toolbar;
 import android.util.Log;
 import android.view.Display;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -38,20 +36,23 @@ import com.thl.reader.dialog.PageModeDialog;
 import com.thl.reader.dialog.SettingDialog;
 import com.thl.reader.dialog.TtsDialog;
 import com.thl.reader.util.BrightnessUtil;
-import com.thl.reader.util.GlassHelper;
 
 import androidx.core.view.ViewCompat;
 
-import eightbitlab.com.blurview.BlurTarget;
-import eightbitlab.com.blurview.BlurView;
+import androidx.core.view.WindowInsetsCompat;
+
 import com.thl.reader.util.PageFactory;
 import com.thl.reader.util.ReadingStatsManager;
+import com.thl.reader.util.UiTheme;
 import com.thl.reader.view.PageWidget;
 
 import com.thl.reader.db.DB;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class ReadActivity extends BaseActivity implements View.OnClickListener {
     private static final String TAG = "ReadActivity";
@@ -61,7 +62,7 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
 
     private PageWidget bookpage;
     private TextView tv_progress;
-    private RelativeLayout rl_progress;
+    private TextView tv_time;
     private TextView tv_pre;
     private SeekBar sb_progress;
     private TextView tv_next;
@@ -69,10 +70,10 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
     private TextView tv_dayornight;
     private TextView tv_pagemode;
     private TextView tv_setting;
-    private LinearLayout bookpop_bottom;
-    private RelativeLayout rl_bottom;
-    private Toolbar toolbar;
-    private AppBarLayout appbar;
+    private View rl_bottom;
+    private View appbar;
+    /** 菜单和面板用的颜色：夜间模式是深色，其余跟随系统或墨水屏模式 */
+    private Context sheetContext;
 
     private Config config;
     private WindowManager.LayoutParams lp;
@@ -115,30 +116,6 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
             bookpage.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         }
 
-        tv_progress = (TextView) findViewById(R.id.tv_progress);
-        rl_progress = (RelativeLayout) findViewById(R.id.rl_progress);
-        tv_pre = (TextView) findViewById(R.id.tv_pre);
-        sb_progress = (SeekBar) findViewById(R.id.sb_progress);
-        tv_next = (TextView) findViewById(R.id.tv_next);
-        tv_directory = (TextView) findViewById(R.id.tv_directory);
-        tv_dayornight = (TextView) findViewById(R.id.tv_dayornight);
-        tv_pagemode = (TextView) findViewById(R.id.tv_pagemode);
-        tv_setting = (TextView) findViewById(R.id.tv_setting);
-        bookpop_bottom = (LinearLayout) findViewById(R.id.bookpop_bottom);
-        rl_bottom = (RelativeLayout) findViewById(R.id.rl_bottom);
-        toolbar = (Toolbar) findViewById(R.id.toolbar);
-        appbar = (AppBarLayout) findViewById(R.id.appbar);
-
-        toolbar.setTitle("");
-        setSupportActionBar(toolbar);
-        toolbar.setNavigationIcon(R.drawable.bt_nav_back);
-        toolbar.setNavigationOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
-
         config = Config.getInstance();
         pageFactory = PageFactory.getInstance();
 
@@ -146,10 +123,6 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
         mfilter.addAction(Intent.ACTION_BATTERY_CHANGED);
         mfilter.addAction(Intent.ACTION_TIME_TICK);
         registerReceiver(myReceiver, mfilter);
-
-        mSettingDialog = new SettingDialog(this);
-        mPageModeDialog = new PageModeDialog(this);
-        tv_listen = (TextView) findViewById(R.id.tv_listen);
 
         mTtsManager = new TtsManager(this, pageFactory, new TtsManager.TtsListener() {
             @Override
@@ -165,12 +138,7 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
             @Override
             public void onPlayStateChanged(boolean isPlaying) {
                 if (mTtsDialog != null) mTtsDialog.setPlayState(isPlaying);
-                int idleColor = config.isEinkMode()
-                        ? 0xFF000000
-                        : getResources().getColor(R.color.white);
-                tv_listen.setTextColor(isPlaying
-                        ? getResources().getColor(R.color.read_dialog_button_select)
-                        : idleColor);
+                showListenState();
             }
 
             @Override
@@ -191,28 +159,6 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
             }
         });
 
-        mTtsDialog = new TtsDialog(this);
-        mTtsDialog.setTtsListener(new TtsDialog.TtsListener() {
-            @Override
-            public void onPlay() { mTtsManager.resume(); }
-
-            @Override
-            public void onPause() { mTtsManager.pause(); }
-
-            @Override
-            public void onPrevChapter() { mTtsManager.prevChapter(); }
-
-            @Override
-            public void onNextChapter() { mTtsManager.nextChapter(); }
-
-            @Override
-            public void onSpeedChange(float speed) { mTtsManager.setSpeed(speed); }
-
-            @Override
-            public void onEngineSwitch(boolean useEdge) { mTtsManager.switchEngine(useEdge); }
-        });
-        // 同步对话框中的引擎高亮
-        mTtsDialog.setEngine(Config.getInstance().isEdgeTts());
         //获取屏幕宽高
         WindowManager manage = getWindowManager();
         Display display = manage.getDefaultDisplay();
@@ -251,52 +197,103 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
             e.printStackTrace();
             Toast.makeText(this, "打开电子书失败", Toast.LENGTH_SHORT).show();
         }
-        initDayOrNight();
+        buildMenus();
+        UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg());
 
         // 主界面已开启墨水屏模式：openBook() 完成后再应用，避免 PageWidget 初始化前调用崩溃
         if (config.isEinkMode()) {
             bookpage.setPageMode(Config.PAGE_MODE_NONE);
-            bookpage.post(() -> pageFactory.changeBookBg(Config.BOOK_BG_5));
-            // 阅读菜单改为白底黑字，在墨水屏上清晰可见
-            applyEinkMenuStyle();
-        }
-        applyGlassMenus(config.isEinkMode());
-    }
-
-    /** 顶部工具栏、底部菜单的磨砂玻璃；E-ink 或 Android 12 以下保持原样式 */
-    private void applyGlassMenus(boolean eink) {
-        BlurTarget target = findViewById(R.id.read_glass_target);
-        BlurView toolbarGlass = findViewById(R.id.toolbar_glass);
-        BlurView bottomGlass = findViewById(R.id.bookpop_glass);
-        boolean glass = !eink && GlassHelper.isBlurSupported();
-        int tint = getResources().getColor(R.color.glass_read_menu);
-        // 非玻璃时：工具栏容器（含状态栏留白）与工具栏同色；底部容器透明，沿用 bookpop_bottom 自身背景
-        int toolbarSolid = eink ? 0xFFFFFFFF : getResources().getColor(R.color.read_dialog_bg2);
-        GlassHelper.apply(toolbarGlass, target, tint, toolbarSolid, glass);
-        GlassHelper.apply(bottomGlass, target, tint, Color.TRANSPARENT, glass);
-        if (glass) {
-            toolbar.setBackgroundColor(Color.TRANSPARENT);
-            appbar.setBackgroundColor(Color.TRANSPARENT);
-            appbar.setStateListAnimator(null);
-            ViewCompat.setElevation(appbar, 0);
-            bookpop_bottom.setBackgroundColor(Color.TRANSPARENT);
+            bookpage.post(() -> {
+                pageFactory.changeBookBg(Config.BOOK_BG_5);
+                if (!isShow) UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg());
+            });
         }
     }
 
-    @Override
-    protected void initListener() {
-        findViewById(R.id.tv_progress).setOnClickListener(this);
-        findViewById(R.id.rl_progress).setOnClickListener(this);
+    /** 放上阅读菜单和三个面板。切换日夜时按新的颜色重新放一遍。 */
+    private void buildMenus() {
+        mDayOrNight = config.getDayOrNight();
+        sheetContext = UiTheme.sheet(this, mDayOrNight && !config.isEinkMode());
+
+        ViewGroup container = findViewById(R.id.menu_container);
+        container.removeAllViews();
+        LayoutInflater.from(sheetContext).inflate(R.layout.read_menu, container, true);
+        tv_progress = findViewById(R.id.tv_progress);
+        tv_time = findViewById(R.id.tv_time);
+        tv_pre = findViewById(R.id.tv_pre);
+        sb_progress = findViewById(R.id.sb_progress);
+        tv_next = findViewById(R.id.tv_next);
+        tv_directory = findViewById(R.id.tv_directory);
+        tv_dayornight = findViewById(R.id.tv_dayornight);
+        tv_pagemode = findViewById(R.id.tv_pagemode);
+        tv_listen = findViewById(R.id.tv_listen);
+        tv_setting = findViewById(R.id.tv_setting);
+        rl_bottom = findViewById(R.id.rl_bottom);
+        appbar = findViewById(R.id.appbar);
+        setPageTitle(bookList.getBookname());
+        ViewCompat.setOnApplyWindowInsetsListener(appbar, (v, insets) -> {
+            v.setPadding(0, insets.getInsets(WindowInsetsCompat.Type.statusBars()
+                    | WindowInsetsCompat.Type.displayCutout()).top, 0, 0);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(appbar);
+
+        tv_dayornight.setText(mDayOrNight ? R.string.read_setting_day : R.string.read_setting_night);
+        tv_dayornight.setCompoundDrawablesWithIntrinsicBounds(
+                null, sheetContext.getResources().getDrawable(
+                        mDayOrNight ? R.drawable.ic_day : R.drawable.ic_night), null, null);
+        showListenState();
+
+        TtsDialog oldTts = mTtsDialog;
+        mSettingDialog = new SettingDialog(sheetContext);
+        mPageModeDialog = new PageModeDialog(sheetContext);
+        mTtsDialog = new TtsDialog(sheetContext);
+        mTtsDialog.setTtsListener(new TtsDialog.TtsListener() {
+            @Override
+            public void onPlay() { mTtsManager.resume(); }
+
+            @Override
+            public void onPause() { mTtsManager.pause(); }
+
+            @Override
+            public void onPrevChapter() { mTtsManager.prevChapter(); }
+
+            @Override
+            public void onNextChapter() { mTtsManager.nextChapter(); }
+
+            @Override
+            public void onSpeedChange(float speed) { mTtsManager.setSpeed(speed); }
+
+            @Override
+            public void onEngineSwitch(boolean useEdge) { mTtsManager.switchEngine(useEdge); }
+        });
+        if (oldTts != null) mTtsDialog.copyState(oldTts);
+        // 同步对话框中的引擎高亮
+        mTtsDialog.setEngine(Config.getInstance().isEdgeTts());
+        // 面板打开时导航栏跟面板同色，关掉后换回书页的颜色
+        for (Dialog panel : new Dialog[]{mSettingDialog, mPageModeDialog, mTtsDialog}) {
+            panel.setOnShowListener(d -> UiTheme.pageNavigationBar(
+                    getWindow(), sheetContext.getResources().getColor(R.color.bg_card)));
+            panel.setOnDismissListener(d ->
+                    UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg()));
+        }
+        initMenuListener();
+    }
+
+    private void showListenState() {
+        if (tv_listen == null) return;
+        tv_listen.setTextColor(sheetContext.getResources().getColor(
+                mTtsManager != null && mTtsManager.isPlaying() ? R.color.colorAccent : R.color.text_primary));
+    }
+
+    private void initMenuListener() {
         findViewById(R.id.tv_pre).setOnClickListener(this);
-        findViewById(R.id.sb_progress).setOnClickListener(this);
         findViewById(R.id.tv_next).setOnClickListener(this);
         findViewById(R.id.tv_directory).setOnClickListener(this);
         findViewById(R.id.tv_dayornight).setOnClickListener(this);
         findViewById(R.id.tv_pagemode).setOnClickListener(this);
         findViewById(R.id.tv_setting).setOnClickListener(this);
         findViewById(R.id.tv_listen).setOnClickListener(this);
-        findViewById(R.id.bookpop_bottom).setOnClickListener(this);
-        findViewById(R.id.rl_bottom).setOnClickListener(this);
 
         sb_progress.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             float pro;
@@ -388,7 +385,10 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
                 startActivityForResult(intent, REQUEST_FONT_FILE);
             }
         });
+    }
 
+    @Override
+    protected void initListener() {
         pageFactory.setPageEvent(new PageFactory.PageEvent() {
             @Override
             public void changeProgress(float progress) {
@@ -583,6 +583,7 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
                         | View.SYSTEM_UI_FLAG_FULLSCREEN // hide status bar
                         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         );
+        UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg());
     }
 
     private void showSystemUI() {
@@ -591,88 +592,26 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
                         | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         );
+        UiTheme.bars(getWindow(), sheetContext, R.color.bg_card);
     }
 
     //显示书本进度
     public void showProgress(float progress) {
-        if (rl_progress.getVisibility() != View.VISIBLE) {
-            rl_progress.setVisibility(View.VISIBLE);
-        }
         setProgress(progress);
-    }
-
-    //隐藏书本进度
-    public void hideProgress() {
-        rl_progress.setVisibility(View.GONE);
-    }
-
-    /** 墨水屏模式：将阅读菜单改为白底黑字，确保在电子墨水屏上清晰可见 */
-    private void applyEinkMenuStyle() {
-        int white = 0xFFFFFFFF;
-        int black = 0xFF000000;
-        // 底部菜单整体背景改为不透明白色
-        bookpop_bottom.setBackgroundColor(white);
-        // 上一章 / 下一章 按钮文字改黑色
-        tv_pre.setTextColor(black);
-        tv_next.setTextColor(black);
-        // 目录 / 日夜 / 翻页 / 设置 等按钮：文字 + 图标都改黑色
-        einkTintMenuButton(tv_directory, black);
-        einkTintMenuButton(tv_dayornight, black);
-        einkTintMenuButton(tv_pagemode, black);
-        einkTintMenuButton(tv_setting, black);
-        TextView tvListen = findViewById(R.id.tv_listen);
-        if (tvListen != null) einkTintMenuButton(tvListen, black);
-        // 顶部 Toolbar 背景也改白色
-        toolbar.setBackgroundColor(white);
-        toolbar.setTitleTextColor(black);
-        // 返回图标是白色 PNG，白底上需着色为黑色
-        if (toolbar.getNavigationIcon() != null) {
-            android.graphics.drawable.Drawable nav =
-                    androidx.core.graphics.drawable.DrawableCompat.wrap(toolbar.getNavigationIcon().mutate());
-            androidx.core.graphics.drawable.DrawableCompat.setTint(nav, black);
-            toolbar.setNavigationIcon(nav);
-        }
-    }
-
-    /** 将 TextView 的文字颜色和 drawableTop 图标颜色统一设为指定颜色 */
-    private void einkTintMenuButton(TextView tv, int color) {
-        tv.setTextColor(color);
-        android.graphics.drawable.Drawable[] drawables = tv.getCompoundDrawables();
-        for (int i = 0; i < drawables.length; i++) {
-            if (drawables[i] != null) {
-                android.graphics.drawable.Drawable wrapped =
-                    androidx.core.graphics.drawable.DrawableCompat.wrap(drawables[i].mutate());
-                androidx.core.graphics.drawable.DrawableCompat.setTint(wrapped, color);
-                drawables[i] = wrapped;
-            }
-        }
-        tv.setCompoundDrawables(drawables[0], drawables[1], drawables[2], drawables[3]);
-    }
-
-    public void initDayOrNight() {
-        mDayOrNight = config.getDayOrNight();
-        if (mDayOrNight) {
-            tv_dayornight.setText(getResources().getString(R.string.read_setting_day));
-        } else {
-            tv_dayornight.setText(getResources().getString(R.string.read_setting_night));
-        }
     }
 
     //改变显示模式
     public void changeDayOrNight() {
-        if (mDayOrNight) {
-            mDayOrNight = false;
-            tv_dayornight.setText(getResources().getString(R.string.read_setting_night));
-        } else {
-            mDayOrNight = true;
-            tv_dayornight.setText(getResources().getString(R.string.read_setting_day));
-        }
-        config.setDayOrNight(mDayOrNight);
-        pageFactory.setDayOrNight(mDayOrNight);
+        config.setDayOrNight(!mDayOrNight);
+        int progress = sb_progress.getProgress();
+        pageFactory.setDayOrNight(!mDayOrNight);
+        buildMenus();
+        sb_progress.setProgress(progress);
+        showReadSetting(false);
     }
 
     private void setProgress(float progress) {
-        DecimalFormat decimalFormat = new DecimalFormat("00.00");//构造方法的字符格式这里如果小数不足2位,会以0补足.
+        DecimalFormat decimalFormat = new DecimalFormat("0.0");
         String p = decimalFormat.format(progress * 100.0);//format 返回的是字符串
         tv_progress.setText(p + "%");
     }
@@ -682,10 +621,14 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
     }
 
     private void showReadSetting() {
+        showReadSetting(!config.isEinkMode());
+    }
+
+    private void showReadSetting(boolean animate) {
         isShow = true;
-        rl_progress.setVisibility(View.GONE);
+        tv_time.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()));
         showSystemUI();
-        if (!config.isEinkMode()) {
+        if (animate) {
             Animation topAnim = AnimationUtils.loadAnimation(this, R.anim.dialog_top_enter);
             rl_bottom.startAnimation(topAnim);
             appbar.startAnimation(topAnim);
@@ -712,12 +655,9 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
 
     public void onClick(View view) {
         int i = view.getId();
-        if (i == R.id.tv_progress) {
-        } else if (i == R.id.rl_progress) {
-        } else if (i == R.id.tv_pre) {
+        if (i == R.id.tv_pre) {
             pageFactory.preChapter();
 
-        } else if (i == R.id.sb_progress) {
         } else if (i == R.id.tv_next) {
             pageFactory.nextChapter();
 
@@ -748,29 +688,26 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
                 openTtsDialog();
             }
 
-        } else if (i == R.id.bookpop_bottom) {
-        } else if (i == R.id.rl_bottom) {
         }
     }
 
     private void showEdgeTtsNoticeDialog() {
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+        UiTheme.show(new androidx.appcompat.app.AlertDialog.Builder(sheetContext)
                 .setTitle("听书提示")
                 .setMessage("在线朗读（Edge TTS）使用微软服务，需要消耗流量，建议在 Wi-Fi 环境下使用。\n\n是否使用在线朗读？")
-                .setPositiveButton("使用 Edge TTS（在线）", (dialog, which) -> {
+                .setPositiveButton("Edge TTS（在线）", (dialog, which) -> {
                     Config.getInstance().setTtsNoticeShown();
                     Config.getInstance().setEdgeTts(true);
                     mTtsManager.switchEngine(true);
                     openTtsDialog();
                 })
-                .setNegativeButton("使用系统 TTS（离线）", (dialog, which) -> {
+                .setNegativeButton("系统 TTS（离线）", (dialog, which) -> {
                     Config.getInstance().setTtsNoticeShown();
                     Config.getInstance().setEdgeTts(false);
                     mTtsManager.switchEngine(false);
                     openTtsDialog();
                 })
-                .setCancelable(true)
-                .show();
+                .setCancelable(true));
     }
 
     private void openTtsDialog() {

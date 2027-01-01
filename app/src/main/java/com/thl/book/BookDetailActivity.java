@@ -3,7 +3,6 @@ package com.thl.book;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -71,7 +70,7 @@ public class BookDetailActivity extends BaseActivity {
         String intro  = getIntent().getStringExtra(EXTRA_INTRO);
         String cover  = getIntent().getStringExtra(EXTRA_COVER);
 
-        ((TextView) findViewById(R.id.tv_title)).setText(title);
+        setPageTitle(title);
         ((TextView) findViewById(R.id.tv_book_title)).setText(title);
         ((TextView) findViewById(R.id.tv_author)).setText(author != null && !author.isEmpty()
                 ? "作者：" + author : "");
@@ -88,9 +87,7 @@ public class BookDetailActivity extends BaseActivity {
                     .into(ivCover);
         }
 
-        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
-
-        Button btn = findViewById(R.id.btn_search);
+        TextView btn = findViewById(R.id.btn_search);
         if (bookId != null && !bookId.isEmpty()) {
             btn.setText("加入书架");
             btn.setOnClickListener(v -> addToShelf(bookId, title, cover));

@@ -6,8 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -52,15 +50,11 @@ import com.thl.reader.ReadActivity;
 import com.thl.reader.db.BookList;
 import com.thl.reader.filechooser.FileChooserActivity;
 import com.thl.reader.util.FileUtils;
-import com.thl.reader.util.GlassHelper;
 import com.thl.reader.util.ReadingStatsManager;
-
-import eightbitlab.com.blurview.BlurTarget;
-import eightbitlab.com.blurview.BlurView;
+import com.thl.reader.util.UiTheme;
 
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.SwitchCompat;
-import androidx.core.graphics.drawable.DrawableCompat;
 
 import com.thl.reader.db.DB;
 
@@ -106,15 +100,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
     private TextView tvTitle;
     private BookStoreFragment bookStoreFragment;
     private SwitchCompat swEink;
-    /** 底部导航的磨砂玻璃容器 */
-    private BlurView bottomNavGlass;
-    /** 顶栏的磨砂玻璃容器 */
-    private BlurView titleGlass;
-    /** 顶栏当前高度，列表需留出同样的顶部空白 */
-    private int topInset;
     private BottomNavigationView bottomNav;
-    /** 底部导航当前高度，列表需留出同样的底部空白 */
-    private int bottomInset;
     private SwitchCompat swWebDav;
 
     private TextView tvUpdateStatus;
@@ -122,7 +108,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
     // 新视图字段
     private TextView tvGreeting;
     private View ibHistory;
-    private androidx.cardview.widget.CardView cardContinueBanner;
+    private View cardContinueBanner;
     private TextView tvBannerTitle, tvBannerProgress;
     private ImageView ivBannerCover;
     private View vBannerProgressFill;
@@ -130,9 +116,8 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
     private TextView tvStatWeekly, tvStatDays, tvStatBooks;
     private TextView tvManage, tvSort;
     private TextView tvSyncTime;
-    private View ibSearch;
     private View rowShelfHeader;
-
+    private View layoutShelfEmpty;
 
     // 排序
     private static final int SORT_RECENT_READ  = 0;
@@ -143,21 +128,11 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
     private static final String PREF_SEARCH_HISTORY = "search_history";
     private static final int MAX_HISTORY = 10;
 
-    // 旧 ID 兼容（view 对象保持以防 applyEinkMode 等方法引用）
-    private View rowTopCards;
-    private View cardContinueReading;
-    private View cardWeeklyTime;
-    private TextView tvWeeklyTime;
-    private TextView tvWeeklyNumber;
-    private TextView tvWeeklyUnit;
-    private TextView tvSyncLabel;
-    private TextView tvContinueTitle;
-    private TextView tvContinueProgress;
-    private ImageView ivContinueCover;
-
     private CustomPopWindow popWindow;
     private boolean isDel = false;
     private boolean coverRefreshDone = false;
+    /** 本次进程里是否已经检查过更新；切换外观会重建界面，不用再查一遍 */
+    private static boolean checkedUpdates;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
@@ -233,29 +208,10 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         containerBookshelf = findViewById(R.id.container_bookshelf);
         containerBookStore = (FrameLayout) findViewById(R.id.container_book_store);
 
-        bottomNavGlass = findViewById(R.id.bottom_nav_glass);
         bottomNav = findViewById(R.id.bottom_nav);
-        // 悬浮胶囊：按高度一半做全圆角裁剪（模糊内容与背景一起被裁剪）
-        bottomNavGlass.setOutlineProvider(new android.view.ViewOutlineProvider() {
-            @Override
-            public void getOutline(View view, android.graphics.Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), view.getHeight() / 2f);
-            }
-        });
-        bottomNavGlass.setClipToOutline(true);
-        // 系统导航栏高度加到胶囊的下外边距（让胶囊浮在手势条上方），替换 BaseActivity 默认的内部 padding 处理
-        final ViewGroup.MarginLayoutParams capsuleLp =
-                (ViewGroup.MarginLayoutParams) bottomNavGlass.getLayoutParams();
-        final int capsuleMarginBottom = capsuleLp.bottomMargin;
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bottomNav, (v, insets) -> {
-            int nav = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
-            v.setPadding(0, 0, 0, 0);
-            if (capsuleLp.bottomMargin != capsuleMarginBottom + nav) {
-                capsuleLp.bottomMargin = capsuleMarginBottom + nav;
-                bottomNavGlass.setLayoutParams(capsuleLp);
-            }
-            return insets;
-        });
+        // 切换外观、转屏后系统会先恢复书城页，这里接着用
+        bookStoreFragment = (BookStoreFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.container_book_store);
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_bookshelf) {
@@ -283,19 +239,8 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         tvManage = findViewById(R.id.tv_manage);
         tvSort = findViewById(R.id.tv_sort);
         tvSyncTime = findViewById(R.id.tv_sync_time);
-        ibSearch = findViewById(R.id.ib_search);
         rowShelfHeader = findViewById(R.id.row_shelf_header);
-
-        // 旧 ID 兼容
-        rowTopCards = findViewById(R.id.row_top_cards);
-        cardContinueReading = findViewById(R.id.card_continue_reading);
-        cardWeeklyTime = findViewById(R.id.card_weekly_time);
-        tvWeeklyTime = findViewById(R.id.tv_weekly_time);
-        tvWeeklyNumber = findViewById(R.id.tv_weekly_number);
-        tvWeeklyUnit = findViewById(R.id.tv_weekly_unit);
-        tvSyncLabel = findViewById(R.id.tv_sync_label);
-        tvContinueTitle = findViewById(R.id.tv_continue_title);
-        tvContinueProgress = findViewById(R.id.tv_continue_progress);
+        layoutShelfEmpty = findViewById(R.id.layout_shelf_empty);
 
         etSearch = (EditText) findViewById(R.id.et_search);
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
@@ -319,35 +264,6 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         refreshLayout = findViewById(R.id.refresh);
         refreshLayout.setColorSchemeResources(R.color.colorPrimary);
         mRecyclerView = (RecyclerView) findViewById(R.id.recyclerview);
-
-        // 内容铺满到磨砂玻璃顶栏后面，列表顶部留出顶栏高度；下拉刷新指示器下移到顶栏下方
-        titleGlass = findViewById(R.id.title_glass);
-        findViewById(R.id.title_bar).setBackgroundColor(Color.TRANSPARENT);
-        final int shelfPadTop = mRecyclerView.getPaddingTop();
-        titleGlass.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int h = b - t;
-            if (h == topInset) return;
-            topInset = h;
-            // 改留白会保持当前第一项的位置不动；原本在顶部时需滚回顶部，否则头部会被压在顶栏下
-            boolean atTop = !mRecyclerView.canScrollVertically(-1);
-            mRecyclerView.setPadding(mRecyclerView.getPaddingLeft(), shelfPadTop + h,
-                    mRecyclerView.getPaddingRight(), mRecyclerView.getPaddingBottom());
-            if (atTop) mRecyclerView.scrollToPosition(0);
-            refreshLayout.setProgressViewOffset(false, h - dp(40), h + dp(24));
-            if (bookStoreFragment != null) bookStoreFragment.setTopInset(h);
-        });
-
-        // 内容铺满到底部导航后面（磨砂玻璃需要背后有内容），列表底部留出胶囊顶部以下的全部高度
-        final int shelfPadBottom = mRecyclerView.getPaddingBottom();
-        final int capsuleGap = dp(8);
-        bottomNavGlass.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int h = ((View) v.getParent()).getHeight() - t + capsuleGap;
-            if (h == bottomInset) return;
-            bottomInset = h;
-            mRecyclerView.setPadding(mRecyclerView.getPaddingLeft(), mRecyclerView.getPaddingTop(),
-                    mRecyclerView.getPaddingRight(), shelfPadBottom + h);
-            if (bookStoreFragment != null) bookStoreFragment.setBottomInset(h);
-        });
 
         ib_more = findViewById(R.id.ib_more);
         ib_more.setVisibility(View.VISIBLE);
@@ -385,18 +301,12 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         swEink.setVisibility(View.VISIBLE);
         Config config = Config.createConfig(this);
         swEink.setChecked(config.isEinkMode());
-        applyEinkMode(config.isEinkMode());
-        applySwitchColors();
         swEink.setOnCheckedChangeListener((buttonView, isChecked) -> {
             config.setEinkMode(isChecked);
             AppCompatDelegate.setDefaultNightMode(isChecked
                     ? AppCompatDelegate.MODE_NIGHT_NO
                     : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-            applyEinkMode(isChecked);
-            refreshFanqieNotice();
-            if (bookStoreFragment != null) {
-                bookStoreFragment.onEinkModeChanged();
-            }
+            recreate(); // 换成另一套颜色资源
         });
 
         // WebDAV 同步开关
@@ -410,16 +320,11 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         });
     }
 
-    private void applySwitchColors() {
-        int[][] states = {{android.R.attr.state_checked}, {}};
-        int[] trackColors = {getResources().getColor(R.color.colorPrimary), 0xFFDDDDDD};
-        ColorStateList trackTint = new ColorStateList(states, trackColors);
-        if (swEink != null && swEink.getTrackDrawable() != null) {
-            DrawableCompat.setTintList(swEink.getTrackDrawable(), trackTint);
-        }
-        if (swWebDav != null && swWebDav.getTrackDrawable() != null) {
-            DrawableCompat.setTintList(swWebDav.getTrackDrawable(), trackTint);
-        }
+    @Override
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        // 底部导航恢复选中项时不会触发监听
+        if (bottomNav.getSelectedItemId() == R.id.nav_book_store) showBookStore();
     }
 
     private void refreshWebDavSwitchEnabled() {
@@ -434,7 +339,8 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
     private void refreshSyncLabel() {
         // Update header sync time label
         if (tvSyncTime != null) {
-            if (!WebDavConfig.isEnabled(this)) {
+            if (!WebDavConfig.isEnabled(this)
+                    || containerBookshelf.getVisibility() != View.VISIBLE) {
                 tvSyncTime.setVisibility(View.GONE);
             } else {
                 long lastSync = WebDavConfig.getLastSyncAt(this);
@@ -456,37 +362,6 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                 tvSyncTime.setText(text);
                 tvSyncTime.setVisibility(View.VISIBLE);
             }
-        }
-        // Also keep the legacy tvSyncLabel (now hidden, but keep logic)
-        if (tvSyncLabel != null) {
-            tvSyncLabel.setVisibility(View.GONE);
-        }
-    }
-
-    private void applyEinkMode(boolean eink) {
-        BlurTarget root = findViewById(R.id.activity_album);
-        if (root != null) {
-            root.setBackgroundColor(eink ? 0xFFFFFFFF : getResources().getColor(R.color.bg_activity));
-            // 底部悬浮胶囊：E-ink 下关闭磨砂玻璃，保持同样的胶囊造型，改用白底黑描边
-            GlassHelper.apply(bottomNavGlass, root,
-                    getResources().getColor(R.color.glass_nav),
-                    0xFFFFFFFF, !eink);
-            bottomNavGlass.setForeground(getResources().getDrawable(eink
-                    ? R.drawable.bg_nav_capsule_stroke_eink : R.drawable.bg_nav_capsule_stroke));
-            // E-ink 下选中项不加高亮：选中图标本身会变色，足够区分
-            bottomNav.setItemBackgroundResource(eink ? android.R.color.transparent : R.drawable.bg_nav_item);
-            // 顶栏磨砂玻璃：E-ink 下为不透明白底
-            GlassHelper.apply(titleGlass, root,
-                    getResources().getColor(R.color.glass_title), 0xFFFFFFFF, !eink);
-        }
-        // Banner card background
-        if (cardContinueBanner != null) {
-            cardContinueBanner.setCardBackgroundColor(
-                    eink ? 0xFFEEEEEE : getResources().getColor(R.color.color_container));
-        }
-        // Stats row background
-        if (rowStats != null) {
-            rowStats.setBackgroundResource(eink ? R.drawable.bg_continue_card_eink : R.drawable.bg_card_rounded);
         }
     }
 
@@ -543,10 +418,8 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                 ImageView ivCover = holder.getView(R.id.iv_cover);
                 TextView tvName = holder.getView(R.id.tv_name);
                 TextView tvMsg = holder.getView(R.id.tv_msg);
-                View tomatoBadge = holder.getView(R.id.v_tomato_badge);
-                View localBadge = holder.getView(R.id.tv_local_badge);
+                TextView tvSource = holder.getView(R.id.tv_source);
                 TextView tvUpdateBadge = holder.getView(R.id.tv_update_badge);
-                TextView tvDownloading = holder.getView(R.id.tv_downloading);
 
                 // 链接 → 上次成功加载的本地封面 → 默认封面
                 CoverCache.load(LocalBookshelfActivity.this, book, ivCover, R.mipmap.cover_default_new);
@@ -558,33 +431,28 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                         java.util.regex.Pattern.compile("（新\\+\\d+）").matcher(rawMsg);
                 String updateText = badgeMatcher.find() ? badgeMatcher.group() : "";
 
+                boolean isDownloading = book.getBookpath() == null || book.getBookpath().isEmpty();
                 String progressText = "";
-                if (book.getChapterProgress() != null) {
-                    progressText = book.getChapterProgress();
+                if (isDownloading) {
+                    progressText = rawMsg.startsWith("下载失败") ? "下载失败 重试" : "下载中…";
+                } else if (book.getChapterProgress() != null) {
+                    progressText = shortProgress(book.getChapterProgress());
                 } else if (book.getIsTomato() == 1 && updateText.isEmpty()) {
-                    progressText = rawMsg.replaceAll("（新\\+\\d+）", "").trim();
+                    progressText = rawMsg;
                 }
                 tvMsg.setText(progressText);
+                tvMsg.setTextColor(getResources().getColor(
+                        isDownloading ? R.color.colorAccent : R.color.text_secondary));
+                String source = book.getIsTomato() == 1 ? "原创" : "本地";
+                tvSource.setText(isDownloading ? "" : progressText.isEmpty() ? source : " · " + source);
 
                 if (!updateText.isEmpty()) {
-                    tvUpdateBadge.setText(updateText);
+                    tvUpdateBadge.setText(updateText.replaceAll("[（）]", ""));
                     tvUpdateBadge.setVisibility(View.VISIBLE);
                 } else {
                     tvUpdateBadge.setVisibility(View.GONE);
                 }
 
-                // 番茄原创 / 本地 badge
-                if (book.getIsTomato() == 1) {
-                    tomatoBadge.setVisibility(View.VISIBLE);
-                    if (localBadge != null) localBadge.setVisibility(View.GONE);
-                } else {
-                    tomatoBadge.setVisibility(View.GONE);
-                    if (localBadge != null) localBadge.setVisibility(View.VISIBLE);
-                }
-
-                boolean isDownloading = book.getBookpath() == null || book.getBookpath().isEmpty();
-                holder.getRootView().setAlpha(1f);
-                tvDownloading.setVisibility(isDownloading ? View.VISIBLE : View.GONE);
                 if (isDownloading) {
                     holder.getRootView().setOnClickListener(v -> retryDownload(book));
                 } else {
@@ -607,8 +475,11 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         FixedHeaderAdapter.attach(mRecyclerView, findViewById(R.id.shelf_header), adapter, 4);
 
 
-        UpdateChecker.checkOnLaunch(this);
-        showUpdateBanner(true, null, 0, 0);
+        if (savedInstanceState == null || !checkedUpdates) {
+            checkedUpdates = true;
+            UpdateChecker.checkOnLaunch(this);
+            showUpdateBanner(true, null, 0, 0);
+        }
     }
 
     /**
@@ -627,6 +498,11 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
             } catch (NumberFormatException ignored) {}
         }
         return 0;
+    }
+
+    /** 封面下面只有一行：“读至第23章 / 共60章”写成“23 / 60”，“共60章，尚未开始”写成“共60章”。 */
+    private static String shortProgress(String chapterProgress) {
+        return chapterProgress.replaceAll("读至第(\\d+)章 / 共(\\d+)章", "$1 / $2").replace("，尚未开始", "");
     }
 
     /**
@@ -771,7 +647,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                 fanqieShelf.setOnClickListener(this);
                 fanqieShelf.setVisibility(FanqieAccount.isSupported() ? View.VISIBLE : View.GONE);
                 menuView.findViewById(R.id.tv_fanqie_sync).setOnClickListener(this);
-                menuView.findViewById(R.id.group_fanqie_sync).setVisibility(
+                menuView.findViewById(R.id.tv_fanqie_sync).setVisibility(
                         FanqieAccount.isLoggedIn(this) ? View.VISIBLE : View.GONE);
                 popWindow = new CustomPopWindow.PopupWindowBuilder(this)
                         .setView(menuView)
@@ -780,6 +656,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                         .setOutsideTouchable(true)
                         .create();
                 popWindow.showAsDropDown(ib_more, 0, 0);
+                if (!UiTheme.isEink(this)) dimBehind(menuView);
                 break;
 
             case R.id.find_book:
@@ -828,30 +705,45 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
     private void showBookshelf() {
         containerBookshelf.setVisibility(View.VISIBLE);
         containerBookStore.setVisibility(View.GONE);
-        tvTitle.setText("书架");
-        tvTitle.setGravity(android.view.Gravity.CENTER);
-        tvTitle.setTextSize(18);
-        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        styleTitle("书架", true);
         ib_more.setVisibility(View.VISIBLE);
-        if (ibSearch != null) ibSearch.setVisibility(View.GONE);
         if (swEink != null) swEink.setVisibility(View.VISIBLE);
         if (swWebDav != null) swWebDav.setVisibility(View.VISIBLE);
         updateGreeting();
+        refreshSyncLabel();
         refreshFanqieNotice();
+    }
+
+    /** 书架标题居中，左右是开关；书城没有开关，标题靠左放大。 */
+    private void styleTitle(String title, boolean center) {
+        tvTitle.setText(title);
+        tvTitle.setTextSize(center ? 18 : 24);
+        android.widget.RelativeLayout.LayoutParams lp =
+                (android.widget.RelativeLayout.LayoutParams) tvTitle.getLayoutParams();
+        lp.addRule(android.widget.RelativeLayout.CENTER_IN_PARENT,
+                center ? android.widget.RelativeLayout.TRUE : 0);
+        tvTitle.setLayoutParams(lp);
+    }
+
+    /** 弹出菜单时把后面压暗。 */
+    private void dimBehind(View popupContent) {
+        View root = popupContent.getRootView();
+        android.view.WindowManager.LayoutParams lp =
+                (android.view.WindowManager.LayoutParams) root.getLayoutParams();
+        lp.flags |= android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND;
+        lp.dimAmount = 0.35f;
+        getWindowManager().updateViewLayout(root, lp);
     }
 
     private void showBookStore() {
         containerBookshelf.setVisibility(View.GONE);
         containerBookStore.setVisibility(View.VISIBLE);
-        tvTitle.setText("书城");
-        tvTitle.setGravity(android.view.Gravity.CENTER);
-        tvTitle.setTextSize(18);
-        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        styleTitle("书城", false);
         ib_more.setVisibility(View.GONE);
-        if (ibSearch != null) ibSearch.setVisibility(View.GONE);
         if (swEink != null) swEink.setVisibility(View.GONE);
         if (swWebDav != null) swWebDav.setVisibility(View.GONE);
         if (tvGreeting != null) tvGreeting.setVisibility(View.GONE);
+        refreshSyncLabel();
         refreshFanqieNotice();
 
         if (bookStoreFragment == null) {
@@ -860,16 +752,6 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                     .add(R.id.container_book_store, bookStoreFragment)
                     .commit();
         }
-    }
-
-    /** 书城 Fragment 创建时读取当前底部导航高度 */
-    int getBottomInset() {
-        return bottomInset;
-    }
-
-    /** 书城 Fragment 创建时读取当前顶栏高度 */
-    int getTopInset() {
-        return topInset;
     }
 
     private void updateGreeting() {
@@ -901,7 +783,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                 String progress = lastRead.getChapterProgress();
                 tvBannerProgress.setText(progress != null ? progress : "");
 
-                CoverCache.load(this, lastRead, ivBannerCover, R.drawable.bg_banner_no_cover);
+                CoverCache.load(this, lastRead, ivBannerCover, R.mipmap.cover_default_new);
 
                 // Progress bar fill
                 if (vBannerProgressFill != null) {
@@ -930,6 +812,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
             }
         }
 
+        if (layoutShelfEmpty != null) layoutShelfEmpty.setVisibility(hasBooks ? View.GONE : View.VISIBLE);
         if (rowShelfHeader != null) rowShelfHeader.setVisibility(hasBooks ? View.VISIBLE : View.GONE);
         refreshSyncLabel();
     }
@@ -967,15 +850,27 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
 
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
-        container.setBackgroundResource(R.drawable.bg_popup_card);
-        container.setPadding(0, dp(6), 0, dp(6));
+        container.setBackgroundResource(R.drawable.bg_card_rounded);
+        container.setPadding(0, dp(4), 0, dp(4));
+        container.setDividerDrawable(getResources().getDrawable(R.drawable.divider));
+        container.setDividerPadding(dp(16));
+        container.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
 
         for (String query : history) {
             TextView item = new TextView(this);
             item.setText(query);
             item.setTextSize(14);
             item.setTextColor(getResources().getColor(R.color.text_primary));
-            item.setPadding(dp(16), dp(12), dp(16), dp(12));
+            item.setSingleLine(true); // 会重置最小高度，要放在前面
+            item.setMinHeight(dp(48));
+            item.setGravity(Gravity.CENTER_VERTICAL);
+            item.setEllipsize(TextUtils.TruncateAt.END);
+            item.setPadding(dp(16), 0, dp(16), 0);
+            android.graphics.drawable.Drawable clock = getResources().getDrawable(R.drawable.ic_time).mutate();
+            clock.setBounds(0, 0, dp(16), dp(16));
+            clock.setTint(getResources().getColor(R.color.text_secondary));
+            item.setCompoundDrawables(clock, null, null, null);
+            item.setCompoundDrawablePadding(dp(12));
             item.setBackgroundResource(R.drawable.bg_item_sel);
             item.setOnClickListener(v -> {
                 etSearch.setText(query);
@@ -987,10 +882,10 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         }
 
         PopupWindow pw = new PopupWindow(container,
-                ibHistory.getWidth() + etSearch.getWidth() + dp(4),
+                etSearch.getWidth(),
                 ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        pw.setElevation(8);
-        pw.showAsDropDown(etSearch, 0, 0);
+        pw.setElevation(dp(8));
+        pw.showAsDropDown(etSearch, 0, dp(6));
     }
 
     private int dp(int dp) {
@@ -1001,12 +896,12 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
 
     private void showSortPopup() {
         String[] options = {"最近阅读", "最近添加"};
-        new AlertDialog.Builder(this)
+        UiTheme.show(new AlertDialog.Builder(this)
                 .setTitle("排序方式")
                 .setSingleChoiceItems(options, currentSort, (dialog, which) -> {
                     currentSort = which;
                     dialog.dismiss();
-                    if (tvSort != null) tvSort.setText(options[which] + " ▼");
+                    if (tvSort != null) tvSort.setText(options[which]);
                     executor.execute(() -> {
                         List<BookList> books = getBooks();
                         books = sortBooks(books);
@@ -1018,8 +913,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                             adapter.notifyDataSetChanged();
                         });
                     });
-                })
-                .show();
+                }));
     }
 
     private List<BookList> sortBooks(List<BookList> books) {
@@ -1080,9 +974,6 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
         TextView notice = findViewById(R.id.tv_fanqie_notice);
         if (notice == null) return;
         boolean onShelf = containerBookshelf.getVisibility() == View.VISIBLE;
-        boolean eink = com.thl.reader.Config.createConfig(this).isEinkMode();
-        notice.setBackgroundColor(eink ? 0xFFFFFFFF : 0xFFFFF3E0);
-        notice.setTextColor(eink ? 0xFF000000 : 0xFFBF360C);
         int count = FanqieAccount.pendingCount();
         if (onShelf && FanqieAccount.isExpired(this)) {
             notice.setText("番茄登录过期了，点这里重新扫码");
@@ -1125,7 +1016,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
             if (Environment.isExternalStorageManager()) {
                 initFirstData();
             } else {
-                new AlertDialog.Builder(this)
+                UiTheme.show(new AlertDialog.Builder(this)
                         .setTitle("需要存储权限")
                         .setMessage("应用需要「所有文件访问权限」才能读写书籍缓存文件及手动添加本地图书，请在下一页面中为本应用开启该权限。")
                         .setPositiveButton("去授权", (d, w) -> {
@@ -1135,8 +1026,7 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                             startActivity(intent);
                         })
                         .setNegativeButton("暂时跳过", (d, w) -> initFirstData())
-                        .setCancelable(false)
-                        .show();
+                        .setCancelable(false));
             }
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             requestPermissins(new PermissionUtils.OnPermissionListener() {
@@ -1367,16 +1257,5 @@ public class LocalBookshelfActivity extends BaseActivity implements View.OnClick
                         }
                     });
         });
-    }
-
-    private static String[] splitTimeDisplay(long totalSeconds) {
-        if (totalSeconds <= 0) return new String[]{"0", "分钟"};
-        long minutes = totalSeconds / 60;
-        if (minutes == 0) return new String[]{"<1", "分钟"};
-        long hours = minutes / 60;
-        long mins  = minutes % 60;
-        if (hours == 0) return new String[]{String.valueOf(minutes), "分钟"};
-        if (mins == 0)  return new String[]{String.valueOf(hours), "小时"};
-        return new String[]{hours + ":" + String.format("%02d", mins), "小时"};
     }
 }

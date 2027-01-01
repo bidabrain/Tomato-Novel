@@ -1,37 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorAccent">#E5492C</color>
-    <color name="white">#ffffffff</color>
-    <color name="transparent">#00000000</color>
-    <color name="dark_gray">#ff999999</color>
-    <color name="orange">#ffefa600</color>
-    <color name="list_item_divider">#cccccc</color>
-    <!-- Reader Color -->
-    <color name="read_textColor">#3B3A38</color>
-    
-    <color name="read_dialog_bg2">#3B3A38</color>
-    <color name="read_dialog_bg">#cf3B3A38</color>
-    <!-- 对话框文字（主题全局 textColorPrimary 为白色，对话框需单独覆盖） -->
-    <color name="dialog_text_primary">#221C19</color>
-    <color name="dialog_text_secondary">#6B5A53</color>
-    <!-- 阅读菜单磨砂玻璃叠加色（比 read_dialog_bg 更透，交给模糊补足可读性） -->
-    <color name="glass_read_menu">#8C3B3A38</color>
-    <color name="read_dialog_button_select">#E5492C</color>
+    <!-- 全应用共用的配色。深色在 values-night，墨水屏在 values-appliance（见 UiTheme） -->
 
-    <color name="read_bg_default">#CEC29C</color>
+    <!-- 实心按钮、选中标签 -->
+    <color name="colorPrimary">#BE3D2D</color>
+    <color name="on_primary">#FFFFFF</color>
+
+    <!-- 浅底上的强调文字、开关和选择框 -->
+    <color name="colorAccent">#BA3928</color>
+
+    <!-- 浅色按钮、标签和提示条的底 -->
+    <color name="accent_soft">#FCE7E3</color>
+
+    <!-- 页面、分组、输入区 -->
+    <color name="bg_activity">#F5F6F8</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_input">#E7EBF0</color>
+
+    <!-- 继续阅读、书城推荐卡片 -->
+    <color name="card_hero">#DEE9F7</color>
+
+    <!-- 文字 -->
+    <color name="text_primary">#191C22</color>
+    <color name="text_secondary">#555D69</color>
+    <color name="text_hint">#68707C</color>
+    <color name="divider_color">#D4D8DF</color>
+
+    <!-- 描边：只有墨水屏靠它分出边界 -->
+    <color name="ink_stroke">#00000000</color>
+
+    <!-- 按下效果 -->
+    <color name="pressed">#1F666666</color>
+
+    <!-- 底部导航选中项 -->
+    <color name="nav_selected">#E7EBF0</color>
+
+    <!-- 分段切换的选中项 -->
+    <color name="segment_on">#FFFFFF</color>
+    <color name="segment_on_text">#191C22</color>
+
+    <!-- 开关关闭时的轨道 -->
+    <color name="switch_off">#DADFE6</color>
+
+    <!-- 阅读面板里的按钮 -->
+    <color name="sheet_button_stroke">#555D69</color>
+    <color name="sheet_selected">#191C22</color>
+    <color name="sheet_selected_text">#FFFFFF</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- 阅读纸色和对应的正文色，编号与 Config.BOOK_BG_* 一致，不随主题变化 -->
+    <color name="read_bg_default">#FAF6EC</color>
     <color name="read_bg_1">#CCEBCC</color>
     <color name="read_bg_2">#37342F</color>
     <color name="read_bg_3">#D1CEC5</color>
     <color name="read_bg_4">#001C27</color>
     <color name="read_bg_5">#FFFFFF</color>
 
-    <color name="read_font_default">#2C2C2C</color>
+    <color name="read_font_default">#28251F</color>
     <color name="read_font_1">#2F332D</color>
-    <color name="read_font_2">#92918C</color>
+    <color name="read_font_2">#B9B7B0</color>
     <color name="read_font_3">#383429</color>
-    <color name="read_font_4">#627176</color>
+    <color name="read_font_4">#93A3A9</color>
     <color name="read_font_5">#000000</color>
-
-    <color name="bg_activity">#FBF7F4</color>
-
 </resources>

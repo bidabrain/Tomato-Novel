@@ -1,64 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/layout_pagemode_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/read_dialog_bg"
-    android:padding="10dp"
-    android:layout_gravity="bottom"
-    android:orientation="vertical">
+    android:background="@color/bg_card"
+    android:orientation="vertical"
+    android:paddingBottom="8dp">
 
-    <LinearLayout
+    <View
         android:layout_width="match_parent"
-        android:layout_height="@dimen/setting_height"
-        android:orientation="horizontal">
+        android:layout_height="1px"
+        android:layout_marginBottom="8dp"
+        android:background="@color/divider_color" />
+
+    <LinearLayout style="@style/sheet_row">
+
         <TextView
             android:id="@+id/tv_simulation"
             style="@style/setting_dialog_button"
-            android:layout_weight="1"
-            android:textSize="14sp"
+            android:layout_marginLeft="0dp"
             android:text="@string/page_mode_simulation" />
+
         <TextView
             android:id="@+id/tv_cover"
             style="@style/setting_dialog_button"
-            android:layout_weight="1"
-            android:layout_marginLeft="10dp"
-            android:textSize="14sp"
             android:text="@string/page_mode_cover" />
+
         <TextView
             android:id="@+id/tv_slide"
             style="@style/setting_dialog_button"
-            android:layout_weight="1"
-            android:layout_marginLeft="10dp"
-            android:textSize="14sp"
             android:text="@string/page_mode_slide" />
+
         <TextView
             android:id="@+id/tv_none"
             style="@style/setting_dialog_button"
-            android:layout_weight="1"
-            android:layout_marginLeft="10dp"
-            android:textSize="14sp"
             android:text="@string/page_mode_none" />
+
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingTop="12dp"
-        android:paddingBottom="4dp">
+    <LinearLayout style="@style/sheet_row">
+
         <TextView
             android:id="@+id/tv_single_hand_label"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/page_mode_single_hand"
-            android:textColor="@color/white"
-            android:textSize="14sp" />
-        <Switch
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/sw_single_hand"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="false" />
+            android:layout_height="match_parent"
+            app:switchMinWidth="36dp"
+            android:thumb="@drawable/switch_thumb"
+            app:track="@drawable/switch_track" />
+
     </LinearLayout>
+
 </LinearLayout>

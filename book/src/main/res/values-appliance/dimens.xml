@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="radius_card">3dp</dimen>
+    <dimen name="radius_control">3dp</dimen>
+    <dimen name="radius_switch">3dp</dimen>
+    <dimen name="radius_pill">3dp</dimen>
+</resources>

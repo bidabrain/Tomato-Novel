@@ -2,81 +2,89 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginLeft="12dp"
-    android:layout_marginRight="12dp"
-    android:layout_marginBottom="8dp"
-    android:background="@drawable/bg_card_rounded"
+    android:background="@drawable/bg_item_sel"
     android:gravity="center_vertical"
-    android:minHeight="80dp"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:paddingLeft="16dp">
 
-    <ImageView
+    <com.thl.book.view.CoverView
         android:id="@+id/iv_cover"
-        android:layout_width="45dp"
-        android:layout_height="60dp"
+        android:layout_width="48dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="12dp"
+        android:layout_marginLeft="14dp"
+        android:layout_marginRight="16dp"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:background="@drawable/bg_bottom_line"
+        android:gravity="center_vertical"
+        android:minHeight="84dp"
+        android:orientation="horizontal"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/checkbox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:button="@drawable/btn_check"
+            android:clickable="false"
+            android:focusable="false" />
 
         <TextView
-            android:id="@+id/tv_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tv_info"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/tv_state"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:textColor="@color/text_secondary"
+            android:id="@+id/btn_add"
+            style="@style/Ui.Button"
+            android:layout_width="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:minHeight="44dp"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:text="加入账号书架"
             android:textSize="13sp" />
 
     </LinearLayout>
-
-    <CheckBox
-        android:id="@+id/checkbox"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="8dp"
-        android:buttonTint="@color/colorPrimary"
-        android:clickable="false"
-        android:focusable="false" />
-
-    <TextView
-        android:id="@+id/btn_add"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="8dp"
-        android:background="@drawable/bg_btn_solid"
-        android:gravity="center"
-        android:maxWidth="110dp"
-        android:minHeight="48dp"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:text="加入\n账号书架"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp" />
 
 </LinearLayout>

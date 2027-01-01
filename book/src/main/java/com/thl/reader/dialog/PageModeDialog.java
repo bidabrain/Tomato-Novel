@@ -3,12 +3,9 @@ package com.thl.reader.dialog;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
-import android.view.Display;
-import android.view.Gravity;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.CompoundButton;
-import android.widget.Switch;
+import androidx.appcompat.widget.SwitchCompat;
 import android.widget.TextView;
 
 import com.thl.reader.Config;
@@ -22,7 +19,7 @@ public class PageModeDialog extends Dialog implements View.OnClickListener {
     TextView tv_cover;
     TextView tv_slide;
     TextView tv_none;
-    Switch sw_single_hand;
+    SwitchCompat sw_single_hand;
 
     private Config config;
     private PageModeListener pageModeListener;
@@ -44,7 +41,6 @@ public class PageModeDialog extends Dialog implements View.OnClickListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setGravity(Gravity.BOTTOM);
         setContentView(com.thl.reader.R.layout.dialog_pagemode);
 
         config = Config.getInstance();
@@ -53,7 +49,7 @@ public class PageModeDialog extends Dialog implements View.OnClickListener {
         tv_cover = (TextView) findViewById(com.thl.reader.R.id.tv_cover);
         tv_slide = (TextView) findViewById(com.thl.reader.R.id.tv_slide);
         tv_none = (TextView) findViewById(com.thl.reader.R.id.tv_none);
-        sw_single_hand = (Switch) findViewById(com.thl.reader.R.id.sw_single_hand);
+        sw_single_hand = (SwitchCompat) findViewById(com.thl.reader.R.id.sw_single_hand);
 
         findViewById(com.thl.reader.R.id.tv_simulation).setOnClickListener(this);
         findViewById(com.thl.reader.R.id.tv_cover).setOnClickListener(this);
@@ -71,13 +67,10 @@ public class PageModeDialog extends Dialog implements View.OnClickListener {
             }
         });
 
-        WindowManager m = getWindow().getWindowManager();
-        Display d = m.getDefaultDisplay();
-        WindowManager.LayoutParams p = getWindow().getAttributes();
-        p.width = d.getWidth();
-        getWindow().setAttributes(p);
+        SheetStyle.bottom(this);
 
-        selectPageMode(config.getPageMode());
+        // 墨水屏模式固定为无动画
+        selectPageMode(config.isEinkMode() ? Config.PAGE_MODE_NONE : config.getPageMode());
 
         if (config.isEinkMode()) {
             tv_simulation.setEnabled(false);
@@ -87,7 +80,6 @@ public class PageModeDialog extends Dialog implements View.OnClickListener {
             tv_simulation.setAlpha(0.4f);
             tv_cover.setAlpha(0.4f);
             tv_slide.setAlpha(0.4f);
-            tv_none.setAlpha(0.4f);
         }
     }
 
@@ -147,13 +139,7 @@ public class PageModeDialog extends Dialog implements View.OnClickListener {
 
     //设置按钮选择的背景
     private void setTextViewSelect(TextView textView, Boolean isSelect) {
-        if (isSelect) {
-            textView.setBackgroundDrawable(getContext().getResources().getDrawable(com.thl.reader.R.drawable.button_select_bg));
-            textView.setTextColor(getContext().getResources().getColor(com.thl.reader.R.color.read_dialog_button_select));
-        } else {
-            textView.setBackgroundDrawable(getContext().getResources().getDrawable(com.thl.reader.R.drawable.button_bg));
-            textView.setTextColor(getContext().getResources().getColor(com.thl.reader.R.color.white));
-        }
+        SheetStyle.select(textView, isSelect);
     }
 
     public void setPageModeListener(PageModeListener pageModeListener) {

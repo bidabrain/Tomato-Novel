@@ -11,6 +11,8 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
+
+import com.thl.reader.util.UiTheme;
 import androidx.core.content.FileProvider;
 
 import com.google.gson.JsonArray;
@@ -102,11 +104,10 @@ public class AppUpdater {
     private void onReleaseFetched(String local, String tag, String notes, List<Asset> assets) {
         if (activity.isFinishing()) return;
         if (compareVersion(tag, local) <= 0) {
-            new AlertDialog.Builder(activity)
+            UiTheme.show(new AlertDialog.Builder(activity)
                     .setTitle("检查更新")
                     .setMessage("已是最新版本（" + local + "）")
-                    .setPositiveButton("确定", null)
-                    .show();
+                    .setPositiveButton("确定", null));
             return;
         }
         if (assets.isEmpty()) {
@@ -124,7 +125,7 @@ public class AppUpdater {
         } else {
             b.setPositiveButton("选择安装包", (d, w) -> chooseAsset(assets));
         }
-        b.show();
+        UiTheme.show(b);
     }
 
     private void chooseAsset(List<Asset> assets) {
@@ -133,11 +134,10 @@ public class AppUpdater {
             Asset a = assets.get(i);
             items[i] = a.name + String.format(Locale.ROOT, "（%.1f MB）", a.size / 1024f / 1024f);
         }
-        new AlertDialog.Builder(activity)
+        UiTheme.show(new AlertDialog.Builder(activity)
                 .setTitle("选择要下载的安装包")
                 .setItems(items, (d, which) -> download(assets.get(which)))
-                .setNegativeButton("取消", null)
-                .show();
+                .setNegativeButton("取消", null));
     }
 
     private void download(Asset asset) {
@@ -145,11 +145,10 @@ public class AppUpdater {
         bar.setMax(100);
         int pad = (int) (20 * activity.getResources().getDisplayMetrics().density);
         bar.setPadding(pad, pad, pad, 0);
-        AlertDialog dialog = new AlertDialog.Builder(activity)
+        AlertDialog dialog = UiTheme.show(new AlertDialog.Builder(activity)
                 .setTitle("正在下载 " + asset.name)
                 .setView(bar)
-                .setCancelable(false)
-                .show();
+                .setCancelable(false));
 
         new Thread(() -> {
             File dir = new File(activity.getExternalFilesDir(null), "apk");
@@ -201,14 +200,13 @@ public class AppUpdater {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 && !activity.getPackageManager().canRequestPackageInstalls()) {
             pendingApk = apk;
-            new AlertDialog.Builder(activity)
+            UiTheme.show(new AlertDialog.Builder(activity)
                     .setTitle("需要安装权限")
                     .setMessage("请允许本应用安装未知来源应用，返回后将自动继续安装。")
                     .setPositiveButton("去设置", (d, w) -> activity.startActivity(
                             new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                     Uri.parse("package:" + activity.getPackageName()))))
-                    .setNegativeButton("取消", (d, w) -> pendingApk = null)
-                    .show();
+                    .setNegativeButton("取消", (d, w) -> pendingApk = null));
             return;
         }
         pendingApk = null;

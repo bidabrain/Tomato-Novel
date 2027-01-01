@@ -19,7 +19,6 @@ import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -37,7 +36,7 @@ import com.bumptech.glide.Glide;
 import com.thl.book.network.BookStoreApi;
 import com.thl.book.network.dto.RankBook;
 import com.thl.book.network.dto.RankCategory;
-import com.thl.reader.Config;
+import com.thl.reader.util.UiTheme;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -83,30 +82,8 @@ public class BookStoreFragment extends Fragment {
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    /** rv_books 布局里原有的 paddingTop / paddingBottom */
-    private int rvBooksPadTop;
-    private int rvBooksPadBottom;
     /** 头部（搜索 ~ 精选推荐标题），作为列表第一项随书籍滚动 */
     private View storeHeader;
-
-    /** 内容铺满到磨砂玻璃底部导航后面，列表底部留出导航栏高度 */
-    public void setBottomInset(int inset) {
-        if (rvBooks == null) return;
-        rvBooks.setPadding(rvBooks.getPaddingLeft(), rvBooks.getPaddingTop(),
-                rvBooks.getPaddingRight(), rvBooksPadBottom + inset);
-    }
-
-    /** 内容铺满到磨砂玻璃顶栏后面，列表顶部留出顶栏高度；下拉刷新指示器下移到顶栏下方 */
-    public void setTopInset(int inset) {
-        if (rvBooks == null) return;
-        // 改留白会保持当前第一项的位置不动；原本在顶部时需滚回顶部，否则头部会被压在顶栏下
-        boolean atTop = !rvBooks.canScrollVertically(-1);
-        rvBooks.setPadding(rvBooks.getPaddingLeft(), rvBooksPadTop + inset,
-                rvBooks.getPaddingRight(), rvBooks.getPaddingBottom());
-        if (atTop) rvBooks.scrollToPosition(0);
-        int d = Math.round(getResources().getDisplayMetrics().density);
-        swipeRefresh.setProgressViewOffset(false, inset - 40 * d, inset + 24 * d);
-    }
 
     @Nullable
     @Override
@@ -120,15 +97,8 @@ public class BookStoreFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         rvBooks = view.findViewById(R.id.rv_books);
-        rvBooksPadTop = rvBooks.getPaddingTop();
-        rvBooksPadBottom = rvBooks.getPaddingBottom();
         storeHeader = view.findViewById(R.id.store_header);
         swipeRefresh = view.findViewById(R.id.swipe_refresh);
-        if (getActivity() instanceof LocalBookshelfActivity) {
-            LocalBookshelfActivity act = (LocalBookshelfActivity) getActivity();
-            setBottomInset(act.getBottomInset());
-            setTopInset(act.getTopInset());
-        }
         progressLoading = view.findViewById(R.id.progress_loading);
         layoutError = view.findViewById(R.id.layout_error);
         chipGroup = view.findViewById(R.id.chip_group);
@@ -180,7 +150,7 @@ public class BookStoreFragment extends Fragment {
             public void run() {
                 if (!bannerBooks.isEmpty()) {
                     int next = (vpBanner.getCurrentItem() + 1) % bannerBooks.size();
-                    vpBanner.setCurrentItem(next, true);
+                    vpBanner.setCurrentItem(next, !UiTheme.isEink(requireContext()));
                     autoScrollHandler.postDelayed(this, AUTO_SCROLL_INTERVAL_MS);
                 }
             }
@@ -275,10 +245,6 @@ public class BookStoreFragment extends Fragment {
             }
             return false;
         });
-
-        // Sync eink background
-        boolean eink = Config.createConfig(requireContext()).isEinkMode();
-        view.setBackgroundColor(eink ? 0xFFFFFFFF : getResources().getColor(R.color.bg_activity));
 
         if (RankDataCache.hasData()) {
             showCategories(RankDataCache.getCategories());
@@ -382,21 +348,19 @@ public class BookStoreFragment extends Fragment {
         if (bannerDots == null) return;
         bannerDots.removeAllViews();
         int size = bannerBooks.size();
-        int dotSize = dp(requireContext(), 8);
+        int dotSize = dp(requireContext(), 6);
         int dotMargin = dp(requireContext(), 3);
         for (int i = 0; i < size; i++) {
             View dot = new View(requireContext());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dotSize, dotSize);
             lp.setMargins(dotMargin, 0, dotMargin, 0);
             dot.setLayoutParams(lp);
-            dot.setBackgroundResource(R.drawable.bg_status_badge);
-            // Set color
-            int color = (i == selectedPosition) ? 0xFFFFFFFF : 0x80FFFFFF;
-            dot.setBackgroundColor(color);
-            // Use rounded corners via background shape
             android.graphics.drawable.GradientDrawable dotDrawable = new android.graphics.drawable.GradientDrawable();
             dotDrawable.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            dotDrawable.setColor(color);
+            dotDrawable.setColor(getResources().getColor(
+                    i == selectedPosition ? R.color.colorAccent : R.color.bg_card));
+            dotDrawable.setStroke(1, getResources().getColor(
+                    i == selectedPosition ? R.color.colorAccent : R.color.divider_color));
             dot.setBackground(dotDrawable);
             bannerDots.addView(dot);
         }
@@ -441,13 +405,13 @@ public class BookStoreFragment extends Fragment {
 
     private TextView newChip(Context ctx, int index) {
         int padH = dp(ctx, 12);
-        int padV = dp(ctx, 6);
         TextView chip = new TextView(ctx);
         chip.setText(categories.get(index).name);
         chip.setTextSize(13);
         chip.setSingleLine(true);
         chip.setGravity(android.view.Gravity.CENTER);
-        chip.setPadding(padH, padV, padH, padV);
+        chip.setMinHeight(dp(ctx, 34));
+        chip.setPadding(padH, 0, padH, 0);
         applyChipStyle(chip, index == selectedIndex);
         return chip;
     }
@@ -503,23 +467,19 @@ public class BookStoreFragment extends Fragment {
         updateMoreChipText();
     }
 
-    /** 频道切换文字样式：选中加粗主色（墨水屏为黑色），未选中次要色 */
+    /** 频道切换：颜色和下划线由选中状态决定 */
     private void applyChannelStyle(TextView tv, boolean selected) {
-        boolean eink = Config.createConfig(requireContext()).isEinkMode();
-        if (selected) {
-            tv.setTextColor(eink ? 0xFF000000 : getResources().getColor(R.color.colorPrimary));
-            tv.setTypeface(null, Typeface.BOLD);
-        } else {
-            tv.setTextColor(eink ? 0xFF666666 : getResources().getColor(R.color.text_secondary));
-            tv.setTypeface(null, Typeface.NORMAL);
-        }
+        tv.setSelected(selected);
+        tv.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
     }
 
     private void updateMoreChipText() {
         if (moreChip == null) return;
         boolean expanded = expandCategories != null
                 && expandCategories.getVisibility() == View.VISIBLE;
-        moreChip.setText(expanded ? "收起 ▲" : "更多 ▼");
+        moreChip.setText(expanded ? "收起" : "更多");
+        moreChip.setCompoundDrawablesWithIntrinsicBounds(0, 0,
+                expanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more, 0);
     }
 
     private void toggleExpandCategories() {
@@ -541,7 +501,7 @@ public class BookStoreFragment extends Fragment {
         expandCategories.requestLayout();
 
         ValueAnimator anim = ValueAnimator.ofInt(0, targetHeight);
-        anim.setDuration(220);
+        anim.setDuration(UiTheme.isEink(requireContext()) ? 0 : 220);
         anim.setInterpolator(new DecelerateInterpolator());
         anim.addUpdateListener(va -> {
             lp.height = (int) va.getAnimatedValue();
@@ -563,7 +523,7 @@ public class BookStoreFragment extends Fragment {
         ViewGroup.LayoutParams lp = expandCategories.getLayoutParams();
 
         ValueAnimator anim = ValueAnimator.ofInt(startHeight, 0);
-        anim.setDuration(180);
+        anim.setDuration(UiTheme.isEink(requireContext()) ? 0 : 180);
         anim.setInterpolator(new AccelerateInterpolator());
         anim.addUpdateListener(va -> {
             lp.height = (int) va.getAnimatedValue();
@@ -581,24 +541,9 @@ public class BookStoreFragment extends Fragment {
     }
 
     private void applyChipStyle(TextView chip, boolean selected) {
-        boolean eink = Config.createConfig(requireContext()).isEinkMode();
-        if (selected) {
-            chip.setBackgroundResource(eink ? R.drawable.bg_chip_selected_eink : R.drawable.bg_chip_selected);
-            chip.setTextColor(0xFFFFFFFF);
-            chip.setTypeface(null, Typeface.BOLD);
-        } else {
-            chip.setBackgroundResource(R.drawable.bg_chip);
-            chip.setTextColor(eink ? 0xFF000000 : getResources().getColor(R.color.text_primary));
-            chip.setTypeface(null, Typeface.NORMAL);
-        }
-    }
-
-    public void onEinkModeChanged() {
-        if (getView() == null) return;
-        boolean eink = Config.createConfig(requireContext()).isEinkMode();
-        getView().setBackgroundColor(eink ? 0xFFFFFFFF
-                : getResources().getColor(R.color.bg_activity));
-        if (categories != null) buildChips();
+        chip.setBackgroundResource(selected ? R.drawable.bg_pill_solid : R.drawable.bg_pill_soft);
+        chip.setTextColor(getResources().getColor(selected ? R.color.on_primary : R.color.colorAccent));
+        chip.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
     }
 
     private void selectCategory(int index) {
@@ -664,95 +609,8 @@ public class BookStoreFragment extends Fragment {
         @NonNull
         @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            // Build banner item layout programmatically
-            FrameLayout frame = new FrameLayout(parent.getContext());
-            frame.setLayoutParams(new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT));
-
-            // Full cover image
-            ImageView ivCover = new ImageView(parent.getContext());
-            ivCover.setLayoutParams(new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT));
-            ivCover.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            frame.addView(ivCover);
-
-            // Gradient overlay
-            View gradient = new View(parent.getContext());
-            gradient.setLayoutParams(new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT));
-            gradient.setBackgroundResource(R.drawable.bg_banner_gradient);
-            frame.addView(gradient);
-
-            // Text overlay
-            LinearLayout textArea = new LinearLayout(parent.getContext());
-            FrameLayout.LayoutParams textLp = new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT);
-            textLp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.START;
-            textArea.setLayoutParams(textLp);
-            textArea.setOrientation(LinearLayout.VERTICAL);
-            int pad = dp(parent.getContext(), 14);
-            textArea.setPadding(pad, pad, pad, pad);
-
-            // Category tag
-            TextView tvCategory = new TextView(parent.getContext());
-            tvCategory.setTextSize(9);
-            tvCategory.setTextColor(0xFFFFFFFF);
-            tvCategory.setBackgroundColor(0x66000000);
-            int tagPadH = dp(parent.getContext(), 6);
-            int tagPadV = dp(parent.getContext(), 2);
-            tvCategory.setPadding(tagPadH, tagPadV, tagPadH, tagPadV);
-            textArea.addView(tvCategory);
-
-            // Title
-            TextView tvTitle = new TextView(parent.getContext());
-            tvTitle.setTextSize(17);
-            tvTitle.setTypeface(null, Typeface.BOLD);
-            tvTitle.setTextColor(0xFFFFFFFF);
-            tvTitle.setMaxLines(3);
-            tvTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            titleLp.topMargin = dp(parent.getContext(), 8);
-            tvTitle.setLayoutParams(titleLp);
-            textArea.addView(tvTitle);
-
-            // Author
-            TextView tvAuthor = new TextView(parent.getContext());
-            tvAuthor.setTextSize(12);
-            tvAuthor.setTextColor(0xCCFFFFFF);
-            tvAuthor.setMaxLines(1);
-            tvAuthor.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams authorLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            authorLp.topMargin = dp(parent.getContext(), 4);
-            tvAuthor.setLayoutParams(authorLp);
-            textArea.addView(tvAuthor);
-
-            // Read button
-            TextView btnRead = new TextView(parent.getContext());
-            btnRead.setTextSize(12);
-            btnRead.setTextColor(0xFFFFFFFF);
-            btnRead.setBackgroundResource(R.drawable.bg_read_btn_outline);
-            btnRead.setText("立即阅读 →");
-            int btnPadH = dp(parent.getContext(), 12);
-            int btnPadV = dp(parent.getContext(), 5);
-            btnRead.setPadding(btnPadH, btnPadV, btnPadH, btnPadV);
-            LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            btnLp.topMargin = dp(parent.getContext(), 10);
-            btnRead.setLayoutParams(btnLp);
-            textArea.addView(btnRead);
-
-            frame.addView(textArea);
-
-            return new VH(frame, ivCover, tvCategory, tvTitle, tvAuthor);
+            return new VH(LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_store_banner, parent, false));
         }
 
         @Override
@@ -760,7 +618,6 @@ public class BookStoreFragment extends Fragment {
             RankBook book = books.get(position);
             holder.tvTitle.setText(book.title);
             holder.tvAuthor.setText(book.author != null ? book.author : "");
-            holder.tvCategory.setVisibility(View.GONE); // Category tag hidden by default
 
             if (book.cover != null && !book.cover.isEmpty()) {
                 Glide.with(holder.ivCover.getContext())
@@ -782,13 +639,12 @@ public class BookStoreFragment extends Fragment {
 
         static class VH extends RecyclerView.ViewHolder {
             final ImageView ivCover;
-            final TextView tvCategory, tvTitle, tvAuthor;
-            VH(View v, ImageView ivCover, TextView tvCategory, TextView tvTitle, TextView tvAuthor) {
+            final TextView tvTitle, tvAuthor;
+            VH(View v) {
                 super(v);
-                this.ivCover = ivCover;
-                this.tvCategory = tvCategory;
-                this.tvTitle = tvTitle;
-                this.tvAuthor = tvAuthor;
+                ivCover = v.findViewById(R.id.iv_cover);
+                tvTitle = v.findViewById(R.id.tv_title);
+                tvAuthor = v.findViewById(R.id.tv_author);
             }
         }
     }

@@ -12,7 +12,7 @@
         android:id="@+id/listView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:cacheColorHint="#ffffffff"
+        android:cacheColorHint="@color/transparent"
         android:clipToPadding="false"
         android:divider="@null"
         android:dividerHeight="0dp"
@@ -26,8 +26,8 @@
         android:layout_height="match_parent"
         android:layout_gravity="top"
         android:gravity="center"
-        android:textColor="#808080"
-        android:textSize="20dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="16sp"
         android:visibility="gone" />
 
 </RelativeLayout>

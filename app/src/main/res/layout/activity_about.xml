@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_activity"
     android:orientation="vertical">
 
-    <include
-        android:id="@+id/title_bar"
-        layout="@layout/layout_title" />
+    <include layout="@layout/include_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -16,102 +14,67 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="16dp">
 
             <ImageView
-                android:layout_width="85dp"
-                android:layout_height="85dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="35dp"
-                android:background="@mipmap/icon" />
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_marginTop="8dp"
+                android:importantForAccessibility="no"
+                android:src="@mipmap/icon" />
 
             <TextView
                 android:id="@+id/tv_name"
+                style="@style/Ui.Section"
+                android:layout_marginTop="8dp"
+                android:text="@string/app_name"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tv_version"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="5dp"
-                android:text="@string/app_name"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
+                android:layout_marginTop="6dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tv_check_update"
-                android:layout_width="match_parent"
-                android:layout_height="35dp"
-                android:layout_marginLeft="15dp"
-                android:layout_marginRight="15dp"
-                android:layout_marginTop="15dp"
-                android:background="@drawable/bg_tv_sel"
-                android:gravity="center"
-                android:padding="5dp"
+                style="@style/Ui.Button.Soft"
+                android:layout_width="160dp"
+                android:layout_marginTop="16dp"
                 android:text="检查更新"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
-
-            <TextView
-                android:id="@+id/tv_feedback"
-                android:layout_width="match_parent"
-                android:layout_height="35dp"
-                android:layout_marginBottom="10dp"
-                android:layout_marginLeft="15dp"
-                android:layout_marginRight="15dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_tv_sel"
-                android:gravity="center"
-                android:padding="5dp"
-                android:text="意见反馈"
-                android:textColor="@color/text_primary"
                 android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/tv_msg"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="15dp"
-                android:layout_marginRight="15dp"
-                android:layout_marginTop="25dp"
+                style="@style/Ui.Card"
+                android:layout_marginTop="24dp"
+                android:autoLink="web"
                 android:lineSpacingExtra="5dp"
                 android:textColor="@color/text_primary"
-                android:autoLink="web"
+                android:textColorLink="@color/colorAccent"
                 android:textSize="14sp" />
 
-            <!-- 分隔线 -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginLeft="15dp"
-                android:layout_marginRight="15dp"
-                android:layout_marginTop="24dp"
-                android:background="@color/divider_color" />
-
-            <!-- 更新记录标题 -->
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="15dp"
-                android:layout_marginRight="15dp"
-                android:layout_marginTop="16dp"
-                android:text="更新记录"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                style="@style/Ui.Section"
+                android:layout_gravity="start"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:text="更新记录" />
 
-            <!-- commit 列表 -->
             <TextView
                 android:id="@+id/tv_changelog"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="15dp"
-                android:layout_marginRight="15dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="35dp"
-                android:lineSpacingExtra="6dp"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:fontFamily="monospace" />
+                style="@style/Ui.Card"
+                android:lineSpacingExtra="8dp"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
 
         </LinearLayout>
+
     </ScrollView>
+
 </LinearLayout>

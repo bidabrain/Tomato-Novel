@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 墨水屏模式：只用黑白和描边。appliance 限定符由 UiTheme 在墨水屏模式下套用，与设备类型无关 -->
+    <color name="colorPrimary">#000000</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="colorAccent">#000000</color>
+    <color name="accent_soft">#FFFFFF</color>
+    <color name="bg_activity">#FFFFFF</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_input">#FFFFFF</color>
+    <color name="card_hero">#FFFFFF</color>
+    <color name="text_primary">#000000</color>
+    <color name="text_secondary">#000000</color>
+    <color name="text_hint">#444444</color>
+    <color name="divider_color">#000000</color>
+    <color name="ink_stroke">#000000</color>
+    <color name="pressed">#22000000</color>
+    <color name="nav_selected">#FFFFFF</color>
+    <color name="segment_on">#FFFFFF</color>
+    <color name="segment_on_text">#000000</color>
+    <color name="switch_off">#FFFFFF</color>
+    <color name="sheet_button_stroke">#000000</color>
+    <color name="sheet_selected">#000000</color>
+    <color name="sheet_selected_text">#FFFFFF</color>
+</resources>
