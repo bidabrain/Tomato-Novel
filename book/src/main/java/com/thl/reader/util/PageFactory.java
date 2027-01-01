@@ -258,11 +258,14 @@ public class PageFactory {
         }
         //更新数据库进度
         if (currentPage != null && bookList != null){
+            // 先取出来：线程跑起来时可能已经退出阅读，bookList 被清空
+            final int bookId = bookList.getId();
+            final long begin = currentPage.getBegin();
             new Thread() {
                 @Override
                 public void run() {
                     super.run();
-                    DB.bookList().updateBegin(bookList.getId(), currentPage.getBegin(), System.currentTimeMillis());
+                    DB.bookList().updateBegin(bookId, begin, System.currentTimeMillis());
                 }
             }.start();
         }
