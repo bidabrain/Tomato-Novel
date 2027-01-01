@@ -10,7 +10,6 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.thl.reader.db.dao.BookCatalogueDao;
 import com.thl.reader.db.dao.BookListDao;
-import com.thl.reader.db.dao.BookMarksDao;
 import com.thl.reader.db.dao.TomatoBookDao;
 
 @Database(
@@ -22,7 +21,6 @@ public abstract class AppDatabase extends RoomDatabase {
     private static volatile AppDatabase instance;
 
     public abstract BookListDao bookListDao();
-    public abstract BookMarksDao bookMarksDao();
     public abstract BookCatalogueDao bookCatalogueDao();
     public abstract TomatoBookDao tomatoBookDao();
 

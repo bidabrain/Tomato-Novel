@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.database.SQLException;
 import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.Typeface;
@@ -23,8 +22,6 @@ import androidx.appcompat.widget.Toolbar;
 import android.util.Log;
 import android.view.Display;
 import android.view.KeyEvent;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.animation.Animation;
@@ -37,7 +34,6 @@ import android.widget.Toast;
 
 import com.thl.reader.base.BaseActivity;
 import com.thl.reader.db.BookList;
-import com.thl.reader.db.BookMarks;
 import com.thl.reader.dialog.PageModeDialog;
 import com.thl.reader.dialog.SettingDialog;
 import com.thl.reader.dialog.TtsDialog;
@@ -56,9 +52,6 @@ import com.thl.reader.db.DB;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
 
 public class ReadActivity extends BaseActivity implements View.OnClickListener {
     private static final String TAG = "ReadActivity";
@@ -566,61 +559,6 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
         return super.onKeyDown(keyCode, event);
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.read, menu);
-        // 墨水屏模式工具栏为白底，菜单文字（主题里为白色）改黑色
-        if (Config.createConfig(this).isEinkMode()) {
-            for (int i = 0; i < menu.size(); i++) {
-                MenuItem item = menu.getItem(i);
-                android.text.SpannableString title = new android.text.SpannableString(item.getTitle());
-                title.setSpan(new android.text.style.ForegroundColorSpan(0xFF000000),
-                        0, title.length(), 0);
-                item.setTitle(title);
-            }
-        }
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-
-        if (id == R.id.action_add_bookmark) {
-            if (pageFactory.getCurrentPage() != null) {
-                List<BookMarks> bookMarksList = DB.bookMarks().findByBookpathAndBegin(pageFactory.getBookPath(), pageFactory.getCurrentPage().getBegin());
-
-                if (!bookMarksList.isEmpty()) {
-                    Toast.makeText(ReadActivity.this, "该书签已存在", Toast.LENGTH_SHORT).show();
-                } else {
-                    BookMarks bookMarks = new BookMarks();
-                    String word = "";
-                    for (String line : pageFactory.getCurrentPage().getLines()) {
-                        word += line;
-                    }
-                    try {
-                        SimpleDateFormat sf = new SimpleDateFormat(
-                                "yyyy-MM-dd HH:mm ss");
-                        String time = sf.format(new Date());
-                        bookMarks.setTime(time);
-                        bookMarks.setBegin(pageFactory.getCurrentPage().getBegin());
-                        bookMarks.setText(word);
-                        bookMarks.setBookpath(pageFactory.getBookPath());
-                        DB.save(bookMarks);
-
-                        Toast.makeText(ReadActivity.this, "书签添加成功", Toast.LENGTH_SHORT).show();
-                    } catch (SQLException e) {
-                        Toast.makeText(ReadActivity.this, "该书签已存在", Toast.LENGTH_SHORT).show();
-                    } catch (Exception e) {
-                        Toast.makeText(ReadActivity.this, "添加书签失败", Toast.LENGTH_SHORT).show();
-                    }
-                }
-            }
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
-
     public static boolean openBook(final BookList bookList, Activity context) {
         if (bookList == null) {
             throw new NullPointerException("BookList can not be null");
@@ -784,7 +722,7 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
             pageFactory.nextChapter();
 
         } else if (i == R.id.tv_directory) {
-            Intent intent = new Intent(ReadActivity.this, MarkActivity.class);
+            Intent intent = new Intent(ReadActivity.this, CatalogActivity.class);
             startActivity(intent);
 
         } else if (i == R.id.tv_dayornight) {

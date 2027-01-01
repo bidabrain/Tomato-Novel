@@ -34,7 +34,7 @@
             android:theme="@style/AppTheme.NoActionBar"
             />
         <activity
-            android:name="com.thl.reader.MarkActivity"
+            android:name="com.thl.reader.CatalogActivity"
             android:configChanges="orientation|keyboardHidden"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"

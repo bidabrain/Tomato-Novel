@@ -5,7 +5,7 @@ import java.io.Reader;
 
 /**
  * 把 TXT 读成阅读器使用的正文：分块、统一换行和缩进。
- * book_list.begin、书签和目录位置都是这份正文里的字符位置，所以分块大小和替换规则不能改，
+ * book_list.begin 和目录位置都是这份正文里的字符位置，所以分块大小和替换规则不能改，
  * 否则已保存的阅读进度会错位。番茄章节对应也用它，保证两边位置一致。
  */
 public final class BookText {
