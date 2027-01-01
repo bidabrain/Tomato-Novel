@@ -14,12 +14,15 @@ public class SystemTtsEngine implements TtsEngine {
 
     private TextToSpeech tts;
     private boolean ready = false;
+    private boolean destroyed = false;
     private Callback callback;
 
     @Override
     public void init(Context context, Callback callback) {
         this.callback = callback;
         tts = new TextToSpeech(context.getApplicationContext(), status -> {
+            // 初始化是异步的，可能在退出阅读或切换引擎之后才完成
+            if (destroyed) return;
             if (status == TextToSpeech.SUCCESS) {
                 int result = tts.setLanguage(Locale.SIMPLIFIED_CHINESE);
                 if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
@@ -82,6 +85,7 @@ public class SystemTtsEngine implements TtsEngine {
 
     @Override
     public void destroy() {
+        destroyed = true;
         if (tts != null) {
             tts.stop();
             tts.shutdown();
