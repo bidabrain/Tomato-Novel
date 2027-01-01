@@ -81,6 +81,24 @@ public class UpdateChecker {
                     return;
                 }
 
+                FanqieApi api = new FanqieApi(
+                        FanqieClient.getProxyUrl(context),
+                        FanqieClient.getDownloaderUrl(context),
+                        FanqieClient.getDownloaderPassword(context));
+                if (!api.hasServer()) {
+                    // 没有下载服务器就无法更新，跳过检查；顺便清掉以前中断时留下的"更新中…"
+                    for (BookList book : tomatoBooks) {
+                        if ("更新中…".equals(book.getMsg())) {
+                            DB.bookList().updateCharsetAndMsg(book.getId(), book.getCharset(), "");
+                        }
+                    }
+                    context.sendBroadcast(new Intent(ACTION_UPDATE_DONE)
+                            .setPackage(context.getPackageName())
+                            .putExtra("total_new", 0)
+                            .putExtra(EXTRA_IS_FINISHED, true));
+                    return;
+                }
+
                 int total = tomatoBooks.size();
                 sTotalBooks = total;
 
@@ -91,11 +109,6 @@ public class UpdateChecker {
                 broadcast(context, false, 0, total, "");
 
                 // ── Phase 1：检查有无新章节 ───────────────────────────────
-                FanqieApi api = new FanqieApi(
-                        FanqieClient.getProxyUrl(context),
-                        FanqieClient.getDownloaderUrl(context),
-                        FanqieClient.getDownloaderPassword(context));
-
                 AtomicInteger checked = new AtomicInteger(0);
                 List<BookList> needsDownload = new CopyOnWriteArrayList<>();
 

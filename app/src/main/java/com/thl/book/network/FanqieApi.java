@@ -48,6 +48,11 @@ public class FanqieApi {
         this.downloaderPassword = downloaderPassword == null ? "" : downloaderPassword;
     }
 
+    /** 下载服务器地址是否可用；没填或格式不对时返回 false，此时不能发任何服务器请求。 */
+    public boolean hasServer() {
+        return HttpUrl.parse(downloaderUrl) != null;
+    }
+
     // ── 搜索 ──────────────────────────────────────────────────────────────────
 
     /**
@@ -56,6 +61,7 @@ public class FanqieApi {
      * responded successfully but found no results.
      */
     public List<SearchItem> search(String keyword) {
+        if (!hasServer()) return null;
         HttpUrl url = HttpUrl.parse(downloaderUrl + "/api/search")
                 .newBuilder()
                 .addQueryParameter("q", keyword)
@@ -125,6 +131,7 @@ public class FanqieApi {
      * POST /api/jobs {"book_id": bookId} → job id, -1 on failure, -2 if server busy (429).
      */
     public long createJob(String bookId) {
+        if (!hasServer()) return -1;
         String json = "{\"book_id\":\"" + bookId + "\"}";
         Request req = authReq(downloaderUrl + "/api/jobs")
                 .post(RequestBody.create(json, MediaType.parse("application/json")))
@@ -396,6 +403,7 @@ public class FanqieApi {
      * start=true 触发新扫描，start=false 仅读取当前进度。
      */
     public JsonObject getUpdateScan(boolean start) {
+        if (!hasServer()) return null;
         HttpUrl url = HttpUrl.parse(downloaderUrl + "/api/updates")
                 .newBuilder()
                 .addQueryParameter("start", start ? "true" : "false")
