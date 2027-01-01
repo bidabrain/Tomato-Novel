@@ -73,11 +73,17 @@ public final class UiTheme {
         decor.setSystemUiVisibility(dark ? flags & ~light : flags | light);
     }
 
-    /** 看正文时导航栏与书页同色。 */
-    public static void pageNavigationBar(Window window, int pageColor) {
+    /**
+     * 阅读器的导航栏，按底色决定图标深浅。
+     * @param seeThrough true 时透明，露出下面的书页
+     */
+    public static void pageNavigationBar(Window window, int pageColor, boolean seeThrough) {
         boolean dark = ColorUtils.calculateLuminance(pageColor) < 0.5;
         boolean canLight = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
-        window.setNavigationBarColor(dark || canLight ? pageColor : 0xFF000000);
+        window.setNavigationBarColor(!dark && !canLight ? 0xFF000000
+                : seeThrough ? android.graphics.Color.TRANSPARENT : pageColor);
+        // 三键导航时系统默认会垫一层半透明底
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.setNavigationBarContrastEnforced(false);
         if (!canLight) return;
         View decor = window.getDecorView();
         int flags = decor.getSystemUiVisibility();

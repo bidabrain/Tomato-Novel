@@ -190,6 +190,15 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
         bookpage.setPageMode(config.getPageMode());
         bookpage.setSingleHandMode(config.isSingleHandMode());
         pageFactory.setPageWidget(bookpage);
+        // 书页铺满全屏，底栏要让开系统导航栏。菜单打开时父布局会吃掉这个边距，所以取窗口的原始值
+        ViewCompat.setOnApplyWindowInsetsListener(bookpage, (v, insets) -> {
+            WindowInsetsCompat root = ViewCompat.getRootWindowInsets(v);
+            int bottom = (root != null ? root : insets)
+                    .getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            PageWidget page = (PageWidget) v;
+            pageFactory.updateScreenSize(page.getScreenWidth(), page.getScreenHeight() - bottom);
+            return insets;
+        });
 
         try {
             pageFactory.openBook(bookList);
@@ -198,14 +207,14 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
             Toast.makeText(this, "打开电子书失败", Toast.LENGTH_SHORT).show();
         }
         buildMenus();
-        UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg());
+        UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg(), true);
 
         // 主界面已开启墨水屏模式：openBook() 完成后再应用，避免 PageWidget 初始化前调用崩溃
         if (config.isEinkMode()) {
             bookpage.setPageMode(Config.PAGE_MODE_NONE);
             bookpage.post(() -> {
                 pageFactory.changeBookBg(Config.BOOK_BG_5);
-                if (!isShow) UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg());
+                if (!isShow) UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg(), true);
             });
         }
     }
@@ -273,9 +282,9 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
         // 面板打开时导航栏跟面板同色，关掉后换回书页的颜色
         for (Dialog panel : new Dialog[]{mSettingDialog, mPageModeDialog, mTtsDialog}) {
             panel.setOnShowListener(d -> UiTheme.pageNavigationBar(
-                    getWindow(), sheetContext.getResources().getColor(R.color.bg_card)));
+                    getWindow(), sheetContext.getResources().getColor(R.color.bg_card), false));
             panel.setOnDismissListener(d ->
-                    UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg()));
+                    UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg(), true));
         }
         initMenuListener();
     }
@@ -583,7 +592,7 @@ public class ReadActivity extends BaseActivity implements View.OnClickListener {
                         | View.SYSTEM_UI_FLAG_FULLSCREEN // hide status bar
                         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         );
-        UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg());
+        UiTheme.pageNavigationBar(getWindow(), pageFactory.getBookPageBg(), true);
     }
 
     private void showSystemUI() {

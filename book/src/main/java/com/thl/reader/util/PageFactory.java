@@ -297,8 +297,8 @@ public class PageFactory {
             mPageEvent.changeProgress(fPercent);
         }
         String strPercent = df.format(fPercent * 100) + "%";//进度文字
-        int nPercentWidth = (int) mBatterryPaint.measureText("999.9%") + 1;  //Paint.measureText直接返回參數字串所佔用的寬度
-        c.drawText(strPercent, mWidth - nPercentWidth, mHeight - statusMarginBottom, mBatterryPaint);//x y为坐标值
+        int nPercentWidth = (int) mBatterryPaint.measureText(strPercent) + 1;
+        c.drawText(strPercent, mWidth - marginWidth - nPercentWidth, mHeight - statusMarginBottom, mBatterryPaint);//x y为坐标值
         c.drawText(date, marginWidth, mHeight - statusMarginBottom, mBatterryPaint);
         // 画电池
         level = batteryInfoIntent.getIntExtra( "level" , 0 );
@@ -816,7 +816,7 @@ public class PageFactory {
         return mBookUtil.getBookLen();
     }
 
-    /** View 完成 layout 后同步真实尺寸，避免底部出现背景色条带 */
+    /** 正文和底栏可用的区域（不含导航栏）。变了就从当前位置重新分页。 */
     public void updateScreenSize(int width, int height) {
         if (width == mWidth && height == mHeight) return;
         mWidth = width;
@@ -825,6 +825,10 @@ public class PageFactory {
         mVisibleHeight = mHeight - marginHeight * 2;
         calculateLineCount();
         measureMarginWidth();
+        if (currentPage != null && mBookPageWidget != null) {
+            currentPage = getPageForBegin(currentPage.getBegin());
+            currentPage(true);
+        }
     }
 
     public TRPage getCurrentPage(){

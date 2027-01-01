@@ -117,6 +117,15 @@ public class PageWidget extends View {
         }
     }
 
+    /** 整块屏幕的尺寸，书页的图片按这个大小画。 */
+    public int getScreenWidth(){
+        return mScreenWidth;
+    }
+
+    public int getScreenHeight(){
+        return mScreenHeight;
+    }
+
     public Bitmap getCurPage(){
         return mCurPageBitmap;
     }
